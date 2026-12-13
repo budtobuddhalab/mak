@@ -418,6 +418,34 @@
       line-height: 1.5;
     }
 
+    /* Блок ссылки на Литрес */
+    .litres-promo {
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-header);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .litres-promo-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .litres-promo-link {
+      color: var(--badge-text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .litres-promo-link:hover {
+      opacity: 0.85;
+    }
+
     /* Модальные окна («Инструкция» и «Что такое МАК?») */
     .modal-backdrop {
       position: fixed;
@@ -647,24 +675,17 @@
               <polygon points="50,6 91,77 9,77"/>
             </clipPath>
           </defs>
-          <!-- Белый круг на прозрачном фоне -->
-          <circle cx="50" cy="50" r="49" fill="#ffffff"/>
-          <!-- Треугольник с композицией неба, облаков, портала и планеты -->
           <g clip-path="url(#logoTriClip)">
             <rect x="6" y="6" width="88" height="72" fill="url(#logoSkyGrad)"/>
-            <!-- Облака и горизонт -->
             <ellipse cx="28" cy="56" rx="22" ry="10" fill="#ffffff" opacity="0.88"/>
             <ellipse cx="72" cy="58" rx="24" ry="11" fill="#ffffff" opacity="0.88"/>
             <ellipse cx="50" cy="61" rx="32" ry="11" fill="#f8fafc" opacity="0.92"/>
-            <!-- Пол / платформа внизу треугольника -->
             <rect x="6" y="66" width="88" height="12" fill="#e2e8f0"/>
             <polygon points="14,77 86,77 78,70 22,70" fill="#c4a49a"/>
-            <!-- Вертикальная ось и стеклянный портал -->
             <line x1="50" y1="6" x2="50" y2="68" stroke="#bae6fd" stroke-width="1.2"/>
             <rect x="33" y="29" width="34" height="36" fill="rgba(255,255,255,0.14)" stroke="#0f172a" stroke-width="0.9" opacity="0.65"/>
             <line x1="50" y1="29" x2="50" y2="65" stroke="#0f172a" stroke-width="0.8" opacity="0.55"/>
             <line x1="33" y1="47" x2="67" y2="47" stroke="#0f172a" stroke-width="0.8" opacity="0.55"/>
-            <!-- Планета в центре -->
             <circle cx="50" cy="47" r="11" fill="url(#logoEarthGrad)"/>
             <path d="M44,43 Q49,40 53,44 Q56,48 51,52 Q46,53 44,48 Z" fill="#d97706" opacity="0.65"/>
             <path d="M41,45 Q50,41 59,46" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.75"/>
@@ -774,12 +795,17 @@
         </svg>
         <span>Загрузить PDF-колоду</span>
       </button>
+
+      <div class="litres-promo" id="litresPromoBlock">
+        <div class="litres-promo-text">
+          Другие колоды вы можете скачать на Литрес <a href="https://www.litres.ru/author/budto-buddha-34124839/" target="_blank" rel="noopener noreferrer" class="litres-promo-link" id="litresAuthorLink">по ссылке</a>
+        </div>
+      </div>
     </div>
 
     <div class="cards-grid" id="cardsGrid" style="display:none;"></div>
   </main>
 
-  <!-- Модальное окно: Инструкция по работе со столом -->
   <div class="modal-backdrop" id="instructionModal" role="dialog" aria-modal="true" aria-labelledby="instructionModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -813,7 +839,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Что такое МАК? -->
   <div class="modal-backdrop" id="aboutMakModal" role="dialog" aria-modal="true" aria-labelledby="aboutMakModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -851,10 +876,10 @@
       "use strict";
 
       /* =========================================================================
-       * НАСТРОЙКА КОЛОДЫ:
-       * Количество первых страниц PDF с инструкцией, которые не участвуют в раскладе
+       * НАСТРОЙКА КОЛОДЫ И ССЫЛКИ АВТОРА:
        * ========================================================================= */
       const INSTRUCTION_PAGES_COUNT = 3;
+      const LITRES_AUTHOR_URL = "https://www.litres.ru/author/budto-buddha-34124839/";
 
       /* =========================================================================
        * УНИВЕРСАЛЬНЫЙ ДВИЖОК ЧТЕНИЯ И РЕНДЕРИНГА PDF
@@ -1233,6 +1258,7 @@
         emptyState: document.getElementById("emptyState"),
         emptyStateTitle: document.getElementById("emptyStateTitle"),
         emptyStateText: document.getElementById("emptyStateText"),
+        litresAuthorLink: document.getElementById("litresAuthorLink"),
         cardsGrid: document.getElementById("cardsGrid"),
         statusToast: document.getElementById("statusToast")
       };
@@ -1518,6 +1544,9 @@
       /* Инициализация */
       applyTheme(state.theme);
       applyCardWidth(state.cardWidth);
+      if (el.litresAuthorLink) {
+        el.litresAuthorLink.href = LITRES_AUTHOR_URL;
+      }
     })();
   </script>
 </body>

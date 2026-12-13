@@ -114,6 +114,14 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .brand-block:hover {
+      opacity: 0.85;
     }
 
     .brand-logo {
@@ -658,7 +666,7 @@
 
   <header class="topbar">
     <div class="topbar-left">
-      <div class="brand-block">
+      <a href="https://www.litres.ru/author/budto-buddha-34124839/" target="_blank" rel="noopener noreferrer" class="brand-block" id="brandAuthorLink" title="Авторские колоды Budto Buddha на Литрес">
         <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true">
           <defs>
             <linearGradient id="logoSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -692,7 +700,7 @@
           </g>
         </svg>
         <div class="app-title">Budto Buddha МАК стол</div>
-      </div>
+      </a>
       <div class="deck-badge" id="deckBadge" title="">
         <span class="deck-dot"></span>
         <span class="deck-name-text" id="deckNameText"></span>
@@ -878,7 +886,8 @@
       /* =========================================================================
        * НАСТРОЙКА КОЛОДЫ И ССЫЛКИ АВТОРА:
        * ========================================================================= */
-      const INSTRUCTION_PAGES_COUNT = 3;
+      const INSTRUCTION_PAGES_COUNT = 4;
+      const EXCLUDE_LAST_PAGE = true;
       const LITRES_AUTHOR_URL = "https://www.litres.ru/author/budto-buddha-34124839/";
 
       /* =========================================================================
@@ -1224,6 +1233,7 @@
         deckName: "",
         totalPdfPages: 0,
         startPageIndex: 0,
+        endPageIndexExclusive: 0,
         playableCardsCount: 0,
         remainingIndices: [],
         drawnCount: 0,
@@ -1235,6 +1245,7 @@
 
       const el = {
         html: document.documentElement,
+        brandAuthorLink: document.getElementById("brandAuthorLink"),
         deckBadge: document.getElementById("deckBadge"),
         deckNameText: document.getElementById("deckNameText"),
         pdfInput: document.getElementById("pdfInput"),
@@ -1297,7 +1308,7 @@
 
       function buildShuffledPlayableIndices() {
         const arr = [];
-        for (let i = state.startPageIndex; i < state.totalPdfPages; i++) {
+        for (let i = state.startPageIndex; i < state.endPageIndexExclusive; i++) {
           arr.push(i);
         }
         for (let i = arr.length - 1; i > 0; i--) {
@@ -1447,16 +1458,19 @@
           const parsedPdf = await PDFEngine.loadDocument(buffer);
 
           const total = parsedPdf.numPages;
-          const skip = total > INSTRUCTION_PAGES_COUNT ? INSTRUCTION_PAGES_COUNT : 0;
-          const playable = total - skip;
+          const tailSkip = (EXCLUDE_LAST_PAGE && total > 1) ? 1 : 0;
+          const headSkip = total > (INSTRUCTION_PAGES_COUNT + tailSkip) ? INSTRUCTION_PAGES_COUNT : 0;
+          const endExclusive = total - tailSkip;
+          const playable = endExclusive - headSkip;
 
           if (playable <= 0) {
-            throw new Error("В колоде недостаточно страниц после пропуска инструкции.");
+            throw new Error("В колоде недостаточно страниц после исключения служебных листов.");
           }
 
           state.pdfDoc = parsedPdf;
           state.totalPdfPages = total;
-          state.startPageIndex = skip;
+          state.startPageIndex = headSkip;
+          state.endPageIndexExclusive = endExclusive;
           state.playableCardsCount = playable;
           state.pageImageCache.clear();
           state.remainingIndices = buildShuffledPlayableIndices();
@@ -1546,6 +1560,9 @@
       applyCardWidth(state.cardWidth);
       if (el.litresAuthorLink) {
         el.litresAuthorLink.href = LITRES_AUTHOR_URL;
+      }
+      if (el.brandAuthorLink) {
+        el.brandAuthorLink.href = LITRES_AUTHOR_URL;
       }
     })();
   </script>

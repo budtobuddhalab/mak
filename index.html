@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Стол МАК — Виртуальный стол</title>
+  <title>Budto Buddha МАК стол — Виртуальный стол</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -107,6 +107,20 @@
       gap: 12px;
       min-width: 0;
       flex: 1 1 auto;
+    }
+
+    .brand-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
     }
 
     .app-title {
@@ -555,7 +569,7 @@
       }
 
       .deck-badge {
-        max-width: 62vw;
+        max-width: 48vw;
       }
 
       .topbar-right {
@@ -616,7 +630,48 @@
 
   <header class="topbar">
     <div class="topbar-left">
-      <div class="app-title">Стол МАК</div>
+      <div class="brand-block">
+        <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#e0f2fe"/>
+            </linearGradient>
+            <radialGradient id="logoEarthGrad" cx="40%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="55%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </radialGradient>
+            <clipPath id="logoTriClip">
+              <polygon points="50,6 91,77 9,77"/>
+            </clipPath>
+          </defs>
+          <!-- Белый круг на прозрачном фоне -->
+          <circle cx="50" cy="50" r="49" fill="#ffffff"/>
+          <!-- Треугольник с композицией неба, облаков, портала и планеты -->
+          <g clip-path="url(#logoTriClip)">
+            <rect x="6" y="6" width="88" height="72" fill="url(#logoSkyGrad)"/>
+            <!-- Облака и горизонт -->
+            <ellipse cx="28" cy="56" rx="22" ry="10" fill="#ffffff" opacity="0.88"/>
+            <ellipse cx="72" cy="58" rx="24" ry="11" fill="#ffffff" opacity="0.88"/>
+            <ellipse cx="50" cy="61" rx="32" ry="11" fill="#f8fafc" opacity="0.92"/>
+            <!-- Пол / платформа внизу треугольника -->
+            <rect x="6" y="66" width="88" height="12" fill="#e2e8f0"/>
+            <polygon points="14,77 86,77 78,70 22,70" fill="#c4a49a"/>
+            <!-- Вертикальная ось и стеклянный портал -->
+            <line x1="50" y1="6" x2="50" y2="68" stroke="#bae6fd" stroke-width="1.2"/>
+            <rect x="33" y="29" width="34" height="36" fill="rgba(255,255,255,0.14)" stroke="#0f172a" stroke-width="0.9" opacity="0.65"/>
+            <line x1="50" y1="29" x2="50" y2="65" stroke="#0f172a" stroke-width="0.8" opacity="0.55"/>
+            <line x1="33" y1="47" x2="67" y2="47" stroke="#0f172a" stroke-width="0.8" opacity="0.55"/>
+            <!-- Планета в центре -->
+            <circle cx="50" cy="47" r="11" fill="url(#logoEarthGrad)"/>
+            <path d="M44,43 Q49,40 53,44 Q56,48 51,52 Q46,53 44,48 Z" fill="#d97706" opacity="0.65"/>
+            <path d="M41,45 Q50,41 59,46" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.75"/>
+          </g>
+        </svg>
+        <div class="app-title">Budto Buddha МАК стол</div>
+      </div>
       <div class="deck-badge" id="deckBadge" title="">
         <span class="deck-dot"></span>
         <span class="deck-name-text" id="deckNameText"></span>
@@ -645,8 +700,9 @@
 
         <button type="button" class="btn btn-spread" id="draw3Btn" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="6" height="16" rx="1"/>
-            <rect x="11" y="4" width="6" height="16" rx="1"/>
+            <rect x="2" y="4" width="5" height="16" rx="1"/>
+            <rect x="9.5" y="4" width="5" height="16" rx="1"/>
+            <rect x="17" y="4" width="5" height="16" rx="1"/>
           </svg>
           <span>3 карты</span>
         </button>
@@ -732,14 +788,14 @@
       </div>
       <div class="modal-body">
         <h3>Шаг 1. Загрузите колоду</h3>
-        <p>Нажмите кнопку <strong>«Загрузить»</strong> (или <strong>«Сменить»</strong>, если колода уже открыта) и выберите PDF-файл с вашей колодой на телефоне, планшете или компьютере. После загрузки колода автоматически перемешивается, а первые страницы с текстовой инструкцией пропускаются.</p>
+        <p>Нажмите кнопку <strong>«Загрузить»</strong> (или <strong>«Сменить»</strong>, если колода уже открыта) и выберите PDF-файл с вашей колодой на телефоне, планшете или компьютере. После загрузки колода автоматически перемешивается, и карты выпадают в случайном порядке, что означает, что это ваши истинные ответы только для вас.</p>
 
         <h3>Шаг 2. Выберите расклад на верхней панели</h3>
         <ul class="modal-list">
           <li><strong>1 карта</strong> — вытягивает одну случайную карту (подходит для карты дня или быстрого ответа на конкретный вопрос).</li>
-          <li><strong>3 карты</strong> — выкладывает три случайные карты в ряд (например: <em>Прошлое — Настоящее — Будущее</em> или <em>Ситуация — Препятствие — Совет</em>).</li>
-          <li><strong>Расклад Выбор</strong> — выкладывает две карты с подсказками сверху: <em>«Что помогает»</em> и <em>«Что мешает»</em>.</li>
-          <li><strong>Расклад 4 сферы</strong> — выкладывает четыре карты для глубокого разбора ситуации: <em>«1. Мысли»</em>, <em>«2. Чувства»</em>, <em>«3. Действия»</em>, <em>«4. Ресурс»</em>.</li>
+          <li><strong>3 карты</strong> — открывает три случайные карты в ряд (например: <em>Прошлое — Настоящее — Будущее</em>, <em>Ситуация — Препятствие — Совет</em> или как вы сами загадаете).</li>
+          <li><strong>Расклад Выбор</strong> — открывает две карты с подсказками сверху: <em>«Что помогает»</em> и <em>«Что мешает»</em>.</li>
+          <li><strong>Расклад 4 сферы</strong> — открывает четыре карты для глубокого разбора ситуации: <em>«1. Мысли»</em>, <em>«2. Чувства»</em>, <em>«3. Действия»</em>, <em>«4. Ресурс»</em>.</li>
         </ul>
 
         <h3>Шаг 3. Управляйте картами на столе</h3>
@@ -767,7 +823,7 @@
       <div class="modal-body">
         <h3>Что такое метафорические ассоциативные карты</h3>
         <p><strong>МАК (метафорические ассоциативные карты)</strong> — это бережный психологический инструмент для самопознания, поиска решений и разговора со своим подсознанием.</p>
-        <p>В отличие от гадальных карт, у изображений в МАК нет единого заранее заданного значения. Карта работает как зеркало: каждый человек видит в ней свои личные смыслы, воспоминания и подсказки, которые уже есть внутри него.</p>
+        <p>В отличие от гадальных карт, у изображений в МАК нет единого заранее заданного значения. Иногда карта может содержать смысловые текстовые подсказки. Карта работает как зеркало: каждый человек видит в ней свои личные смыслы, воспоминания и подсказки, которые уже есть внутри него.</p>
 
         <h3>Как правильно работать с колодой</h3>
         <ol class="modal-list">
@@ -1117,7 +1173,7 @@
       };
 
       /* =========================================================================
-       * КОНФИГУРАЦИЯ РАСКЛАДОВ И СОСТОЯНИЕ ПРИЛОЖЕНИЯ «СТОЛ МАК»
+       * КОНФИГУРАЦИЯ РАСКЛАДОВ И СОСТОЯНИЕ ПРИЛОЖЕНИЯ «BUDTO BUDDHA МАК СТОЛ»
        * ========================================================================= */
       const SPREADS = {
         single: {

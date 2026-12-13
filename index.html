@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Стол МАК — Виртуальный стол</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg-app: #121316;
@@ -604,42 +605,43 @@
       "use strict";
 
       /* =========================================================================
-       * ВСТРОЕННЫЙ АВТОНОМНЫЙ ПАРСЕР И РЕНДЕРЕР PDF (БЕЗ ВНЕШНИХ БИБЛИОТЕК)
-       * Поддерживает стандартные колоды МАК в PDF (JPEG / JP2 / FlateDecode RGB и Grayscale)
+       * УНИВЕРСАЛЬНЫЙ ДВИЖОК ЧТЕНИЯ И РЕНДЕРИНГА PDF
+       * 1. Основной движок PDF.js (поддерживает PDF 1.4–2.0, ObjStm, XRef-потоки,
+       *    векторную графику, шрифты, маски и любые сжатые изображения).
+       * 2. Автономный резервный парсер внутри файла на случай полного офлайна.
        * ========================================================================= */
-      const AutonomousPDF = {
+      const PDF_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
+      }
+
+      const FallbackPDF = {
         async parse(arrayBuffer) {
           const bytes = new Uint8Array(arrayBuffer);
           const latin1 = new TextDecoder("latin1").decode(bytes);
-
-          const objects = this.extractObjects(bytes, latin1);
+          const objects = await this.extractAllObjects(bytes, latin1);
           const pageRefs = this.findPages(objects, latin1);
 
           if (!pageRefs.length) {
-            throw new Error("В PDF-файле не найдены страницы.");
+            throw new Error("Не удалось распознать структуру PDF-файла.");
           }
 
-          const pages = [];
-          for (let i = 0; i < pageRefs.length; i++) {
-            const pageObj = objects.get(pageRefs[i]);
-            if (pageObj) {
-              pages.push({
-                index: i + 1,
-                objNum: pageRefs[i],
-                obj: pageObj
-              });
-            }
-          }
+          const pages = pageRefs.map((refNum, idx) => ({
+            index: idx + 1,
+            objNum: refNum,
+            obj: objects.get(refNum)
+          })).filter((p) => Boolean(p.obj));
 
           return {
+            mode: "fallback",
             numPages: pages.length,
             pages,
-            objects,
-            bytes
+            objects
           };
         },
 
-        extractObjects(bytes, text) {
+        async extractAllObjects(bytes, text) {
           const map = new Map();
           const objRegex = /(\d+)\s+(\d+)\s+obj\b/g;
           let match;
@@ -656,11 +658,8 @@
             if (streamKeywordIdx !== -1) {
               const dictPart = rawSlice.slice(0, streamKeywordIdx);
               let dataStart = startBody + streamKeywordIdx + 6;
-              if (bytes[dataStart] === 13 && bytes[dataStart + 1] === 10) {
-                dataStart += 2;
-              } else if (bytes[dataStart] === 10 || bytes[dataStart] === 13) {
-                dataStart += 1;
-              }
+              if (bytes[dataStart] === 13 && bytes[dataStart + 1] === 10) dataStart += 2;
+              else if (bytes[dataStart] === 10 || bytes[dataStart] === 13) dataStart += 1;
 
               const endStreamIdx = text.indexOf("endstream", dataStart);
               if (endStreamIdx !== -1) {
@@ -668,21 +667,51 @@
                 if (bytes[dataEnd - 1] === 10) dataEnd--;
                 if (bytes[dataEnd - 1] === 13) dataEnd--;
 
-                map.set(objNum, {
-                  dict: dictPart,
-                  stream: bytes.subarray(dataStart, Math.max(dataStart, dataEnd))
-                });
+                const streamBytes = bytes.subarray(dataStart, Math.max(dataStart, dataEnd));
+                map.set(objNum, { dict: dictPart, stream: streamBytes });
+
+                if (/\/Type\s*\/ObjStm\b/.test(dictPart) && /\/FlateDecode\b/.test(dictPart)) {
+                  await this.unpackObjStm(dictPart, streamBytes, map);
+                }
                 continue;
               }
             }
 
-            map.set(objNum, {
-              dict: rawSlice,
-              stream: null
-            });
+            map.set(objNum, { dict: rawSlice, stream: null });
           }
 
           return map;
+        },
+
+        async unpackObjStm(dictPart, streamBytes, map) {
+          if (typeof DecompressionStream === "undefined") return;
+          try {
+            const nMatch = dictPart.match(/\/N\s+(\d+)/);
+            const firstMatch = dictPart.match(/\/First\s+(\d+)/);
+            if (!nMatch || !firstMatch) return;
+
+            const count = parseInt(nMatch[1], 10);
+            const firstOffset = parseInt(firstMatch[1], 10);
+            const inflated = await this.inflateBytes(streamBytes);
+            const decodedText = new TextDecoder("latin1").decode(inflated);
+
+            const headerNums = decodedText.slice(0, firstOffset).trim().split(/\s+/).map(Number);
+            const bodyText = decodedText.slice(firstOffset);
+
+            for (let i = 0; i < count; i++) {
+              const innerObjNum = headerNums[i * 2];
+              const startPos = headerNums[i * 2 + 1];
+              const endPos = (i + 1 < count) ? headerNums[(i + 1) * 2 + 1] : bodyText.length;
+              if (!isNaN(innerObjNum) && !isNaN(startPos) && !map.has(innerObjNum)) {
+                map.set(innerObjNum, {
+                  dict: bodyText.slice(startPos, endPos),
+                  stream: null
+                });
+              }
+            }
+          } catch (e) {
+            /* Игнорируем повреждённый ObjStm */
+          }
         },
 
         findPages(objects, text) {
@@ -748,8 +777,7 @@
           const images = this.extractImagesFromPage(pageInfo.obj, pdfDoc.objects, new Set());
           if (images.length > 0) {
             images.sort((a, b) => (b.width * b.height) - (a.width * a.height));
-            const best = images[0];
-            const url = await this.decodePdfImageToDataURL(best);
+            const url = await this.decodePdfImageToDataURL(images[0]);
             if (url) return url;
           }
 
@@ -758,8 +786,8 @@
 
         extractImagesFromPage(pageObj, objects, visited) {
           const found = [];
-          const collectFromDict = (dictStr, depth) => {
-            if (!dictStr || depth > 5) return;
+          const collect = (dictStr, depth) => {
+            if (!dictStr || depth > 6) return;
             const refRegex = /(\d+)\s+\d+\s+R/g;
             let m;
             while ((m = refRegex.exec(dictStr)) !== null) {
@@ -776,125 +804,26 @@
                 const width = wMatch ? parseInt(wMatch[1], 10) : 0;
                 const height = hMatch ? parseInt(hMatch[1], 10) : 0;
                 if (width > 20 && height > 20) {
-                  found.push({
-                    dict: target.dict,
-                    stream: target.stream,
-                    width,
-                    height
-                  });
+                  found.push({ dict: target.dict, stream: target.stream, width, height });
                 }
               } else {
-                collectFromDict(target.dict, depth + 1);
+                collect(target.dict, depth + 1);
               }
             }
           };
 
-          collectFromDict(pageObj.dict, 0);
+          collect(pageObj.dict, 0);
           return found;
         },
 
         async decodePdfImageToDataURL(imgObj) {
-          const { dict, stream, width, height } = imgObj;
-
+          const { dict, stream } = imgObj;
           if (/\/DCTDecode\b/.test(dict)) {
-            const blob = new Blob([stream], { type: "image/jpeg" });
-            return await this.blobToDataURL(blob);
+            return await this.blobToDataURL(new Blob([stream], { type: "image/jpeg" }));
           }
-
           if (/\/JPXDecode\b/.test(dict)) {
-            const blob = new Blob([stream], { type: "image/jp2" });
-            return await this.blobToDataURL(blob);
+            return await this.blobToDataURL(new Blob([stream], { type: "image/jp2" }));
           }
-
-          if (/\/FlateDecode\b/.test(dict) && typeof DecompressionStream !== "undefined") {
-            try {
-              const decompressed = await this.inflateBytes(stream);
-              const isGray = /\/DeviceGray\b/.test(dict);
-              const channels = isGray ? 1 : 3;
-              const expectedRawLen = width * height * channels;
-
-              const canvas = document.createElement("canvas");
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext("2d");
-              const imgData = ctx.createImageData(width, height);
-              const rgba = imgData.data;
-
-              if (decompressed.length >= expectedRawLen) {
-                for (let p = 0, s = 0; p < rgba.length && s < decompressed.length; p += 4) {
-                  if (channels === 1) {
-                    const v = decompressed[s++];
-                    rgba[p] = v;
-                    rgba[p + 1] = v;
-                    rgba[p + 2] = v;
-                    rgba[p + 3] = 255;
-                  } else {
-                    rgba[p] = decompressed[s++];
-                    rgba[p + 1] = decompressed[s++];
-                    rgba[p + 2] = decompressed[s++];
-                    rgba[p + 3] = 255;
-                  }
-                }
-                ctx.putImageData(imgData, 0, 0);
-                return canvas.toDataURL("image/png");
-              } else if (decompressed.length >= height * (width * channels + 1)) {
-                const rowStride = width * channels + 1;
-                const reconstructed = new Uint8Array(width * height * channels);
-
-                for (let y = 0; y < height; y++) {
-                  const filterType = decompressed[y * rowStride];
-                  const rowOffset = y * rowStride + 1;
-                  const outRowOffset = y * width * channels;
-
-                  for (let x = 0; x < width * channels; x++) {
-                    const rawByte = decompressed[rowOffset + x];
-                    const left = x >= channels ? reconstructed[outRowOffset + x - channels] : 0;
-                    const up = y > 0 ? reconstructed[outRowOffset - width * channels + x] : 0;
-                    const upLeft = (y > 0 && x >= channels)
-                      ? reconstructed[outRowOffset - width * channels + x - channels]
-                      : 0;
-
-                    let val = rawByte;
-                    if (filterType === 1) {
-                      val = (rawByte + left) & 0xff;
-                    } else if (filterType === 2) {
-                      val = (rawByte + up) & 0xff;
-                    } else if (filterType === 3) {
-                      val = (rawByte + Math.floor((left + up) / 2)) & 0xff;
-                    } else if (filterType === 4) {
-                      const p = left + up - upLeft;
-                      const pa = Math.abs(p - left);
-                      const pb = Math.abs(p - up);
-                      const pc = Math.abs(p - upLeft);
-                      const pr = (pa <= pb && pa <= pc) ? left : (pb <= pc ? up : upLeft);
-                      val = (rawByte + pr) & 0xff;
-                    }
-                    reconstructed[outRowOffset + x] = val;
-                  }
-                }
-
-                for (let p = 0, s = 0; p < rgba.length; p += 4) {
-                  if (channels === 1) {
-                    const v = reconstructed[s++];
-                    rgba[p] = v;
-                    rgba[p + 1] = v;
-                    rgba[p + 2] = v;
-                    rgba[p + 3] = 255;
-                  } else {
-                    rgba[p] = reconstructed[s++];
-                    rgba[p + 1] = reconstructed[s++];
-                    rgba[p + 2] = reconstructed[s++];
-                    rgba[p + 3] = 255;
-                  }
-                }
-                ctx.putImageData(imgData, 0, 0);
-                return canvas.toDataURL("image/png");
-              }
-            } catch (e) {
-              return null;
-            }
-          }
-
           return null;
         },
 
@@ -939,6 +868,55 @@
           ctx.fillText("из колоды (" + totalPages + " стр.)", canvas.width / 2, canvas.height / 2 + 28);
 
           return canvas.toDataURL("image/png");
+        }
+      };
+
+      const PDFEngine = {
+        async loadDocument(arrayBuffer) {
+          if (window.pdfjsLib) {
+            try {
+              const loadingTask = window.pdfjsLib.getDocument({
+                data: new Uint8Array(arrayBuffer.slice(0))
+              });
+              const pdf = await loadingTask.promise;
+              return {
+                mode: "pdfjs",
+                numPages: pdf.numPages,
+                doc: pdf
+              };
+            } catch (primaryErr) {
+              /* Переключаемся на резервный автономный парсер */
+            }
+          }
+
+          return await FallbackPDF.parse(arrayBuffer);
+        },
+
+        async renderPage(loadedPdf, pageIndex) {
+          if (loadedPdf.mode === "pdfjs") {
+            const page = await loadedPdf.doc.getPage(pageIndex + 1);
+            const baseViewport = page.getViewport({ scale: 1 });
+            const targetWidth = 900;
+            const scale = Math.min(2.5, Math.max(1.2, targetWidth / Math.max(1, baseViewport.width)));
+            const viewport = page.getViewport({ scale });
+
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+
+            const ctx = canvas.getContext("2d", { alpha: false });
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            await page.render({
+              canvasContext: ctx,
+              viewport
+            }).promise;
+
+            return canvas.toDataURL("image/jpeg", 0.92);
+          }
+
+          return await FallbackPDF.renderPageToDataURL(loadedPdf, pageIndex);
         }
       };
 
@@ -1070,7 +1048,7 @@
         if (state.pageImageCache.has(pageIndex)) {
           return state.pageImageCache.get(pageIndex);
         }
-        const dataUrl = await AutonomousPDF.renderPageToDataURL(state.pdfDoc, pageIndex);
+        const dataUrl = await PDFEngine.renderPage(state.pdfDoc, pageIndex);
         if (dataUrl) {
           state.pageImageCache.set(pageIndex, dataUrl);
         }
@@ -1169,7 +1147,7 @@
         try {
           showToast("Загрузка колоды...");
           const buffer = await file.arrayBuffer();
-          const parsedPdf = await AutonomousPDF.parse(buffer);
+          const parsedPdf = await PDFEngine.loadDocument(buffer);
 
           state.pdfDoc = parsedPdf;
           state.totalPages = parsedPdf.numPages;

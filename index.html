@@ -31,6 +31,7 @@
       --card-close-hover: #ef4444;
       --slider-track: #343844;
       --slider-thumb: #a78bfa;
+      --modal-overlay: rgba(0, 0, 0, 0.72);
       --card-width: 270px;
     }
 
@@ -57,6 +58,7 @@
       --card-close-hover: #ef4444;
       --slider-track: #cbd5e1;
       --slider-thumb: #6366f1;
+      --modal-overlay: rgba(15, 23, 42, 0.52);
     }
 
     * {
@@ -379,7 +381,7 @@
     /* Пустое состояние */
     .empty-state {
       text-align: center;
-      max-width: 420px;
+      max-width: 440px;
       padding: 32px 24px;
       border-radius: 18px;
       border: 1px dashed var(--btn-border);
@@ -399,6 +401,121 @@
 
     .empty-state p {
       font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* Модальные окна («Инструкция» и «Что такое МАК?») */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background-color: var(--modal-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 86dvh;
+      background-color: var(--bg-header);
+      border: 1px solid var(--border-header);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: cardAppear 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-header);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--btn-border);
+      background-color: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .modal-body h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--badge-text);
+      margin-top: 4px;
+    }
+
+    .modal-body p {
+      color: var(--text-muted);
+    }
+
+    .modal-body strong {
+      color: var(--text-main);
+    }
+
+    .modal-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .modal-list li {
+      line-height: 1.55;
+    }
+
+    .modal-note {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background-color: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      color: var(--text-main);
+      font-size: 13px;
       line-height: 1.5;
     }
 
@@ -487,6 +604,11 @@
         padding: 10px;
         border-radius: 14px;
       }
+
+      .modal-body {
+        padding: 16px;
+        font-size: 13.5px;
+      }
     }
   </style>
 </head>
@@ -516,9 +638,9 @@
       <div class="spread-group" id="spreadGroup">
         <button type="button" class="btn btn-spread" id="draw1Btn" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            <rect x="8" y="4" width="8" height="16" rx="1"/>
           </svg>
-          <span>Карта</span>
+          <span>1 карта</span>
         </button>
 
         <button type="button" class="btn btn-spread" id="draw3Btn" disabled>
@@ -529,22 +651,22 @@
           <span>3 карты</span>
         </button>
 
-        <button type="button" class="btn btn-spread" id="drawChoiceBtn" disabled title="Расклад «Выбор»: Что помогает и Что мешает">
+        <button type="button" class="btn btn-spread" id="drawChoiceBtn" disabled title="Расклад Выбор: Что помогает и Что мешает">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="4" width="6" height="16" rx="1"/>
             <rect x="14" y="4" width="6" height="16" rx="1"/>
           </svg>
-          <span>Выбор</span>
+          <span>Расклад Выбор</span>
         </button>
 
-        <button type="button" class="btn btn-spread" id="drawSpheresBtn" disabled title="Расклад «4 сферы»: Мысли, Чувства, Действия, Ресурс">
+        <button type="button" class="btn btn-spread" id="drawSpheresBtn" disabled title="Расклад 4 сферы: Мысли, Чувства, Действия, Ресурс">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7" rx="1"/>
             <rect x="14" y="3" width="7" height="7" rx="1"/>
             <rect x="3" y="14" width="7" height="7" rx="1"/>
             <rect x="14" y="14" width="7" height="7" rx="1"/>
           </svg>
-          <span>4 сферы</span>
+          <span>Расклад 4 сферы</span>
         </button>
       </div>
 
@@ -561,6 +683,9 @@
       </div>
 
       <div class="counter" id="deckCounter">0 / 0</div>
+
+      <button type="button" class="btn" id="instructionBtn">Инструкция</button>
+      <button type="button" class="btn" id="aboutMakBtn">Что такое МАК?</button>
 
       <button type="button" class="btn btn-icon" id="themeBtn" title="Переключить светлую / тёмную тему">
         <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -583,8 +708,8 @@
 
   <main class="table-area">
     <div class="empty-state" id="emptyState">
-      <h2>Виртуальный стол МАК</h2>
-      <p>Нажмите кнопку «Загрузить», выберите PDF-файл с колодой карт, и на столе сразу откроются первые случайные карты.</p>
+      <h2 id="emptyStateTitle">Виртуальный стол МАК</h2>
+      <p id="emptyStateText">Нажмите кнопку «Загрузить», выберите PDF-файл с колодой карт на вашем устройстве, а затем выберите нужный расклад на верхней панели.</p>
       <button type="button" class="btn btn-upload" id="emptyUploadBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -598,11 +723,82 @@
     <div class="cards-grid" id="cardsGrid" style="display:none;"></div>
   </main>
 
+  <!-- Модальное окно: Инструкция по работе со столом -->
+  <div class="modal-backdrop" id="instructionModal" role="dialog" aria-modal="true" aria-labelledby="instructionModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="instructionModalTitle">Инструкция по использованию стола</div>
+        <button type="button" class="modal-close" data-close-modal="instructionModal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3>Шаг 1. Загрузите колоду</h3>
+        <p>Нажмите кнопку <strong>«Загрузить»</strong> (или <strong>«Сменить»</strong>, если колода уже открыта) и выберите PDF-файл с вашей колодой на телефоне, планшете или компьютере. После загрузки колода автоматически перемешивается, а первые страницы с текстовой инструкцией пропускаются.</p>
+
+        <h3>Шаг 2. Выберите расклад на верхней панели</h3>
+        <ul class="modal-list">
+          <li><strong>1 карта</strong> — вытягивает одну случайную карту (подходит для карты дня или быстрого ответа на конкретный вопрос).</li>
+          <li><strong>3 карты</strong> — выкладывает три случайные карты в ряд (например: <em>Прошлое — Настоящее — Будущее</em> или <em>Ситуация — Препятствие — Совет</em>).</li>
+          <li><strong>Расклад Выбор</strong> — выкладывает две карты с подсказками сверху: <em>«Что помогает»</em> и <em>«Что мешает»</em>.</li>
+          <li><strong>Расклад 4 сферы</strong> — выкладывает четыре карты для глубокого разбора ситуации: <em>«1. Мысли»</em>, <em>«2. Чувства»</em>, <em>«3. Действия»</em>, <em>«4. Ресурс»</em>.</li>
+        </ul>
+
+        <h3>Шаг 3. Управляйте картами на столе</h3>
+        <ul class="modal-list">
+          <li><strong>Размер карт:</strong> двигайте ползунок <strong>«Размер»</strong>, чтобы подобрать комфортный масштаб под экран вашего устройства.</li>
+          <li><strong>Убрать карту:</strong> нажмите крестик <strong>×</strong> в правом верхнем углу любой карты, чтобы убрать её со стола.</li>
+          <li><strong>Перемешать заново:</strong> нажмите кнопку с круговой стрелкой рядом с ползунком, чтобы очистить стол и заново перемешать всю колоду.</li>
+          <li><strong>Тема оформления:</strong> кнопка со значком солнца или луны переключает тёмную и светлую тему.</li>
+        </ul>
+
+        <div class="modal-note">
+          <strong>Конфиденциальность:</strong> ваш PDF-файл открывается локально прямо на вашем устройстве, никуда не загружается и не сохраняется на сторонних серверах.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Что такое МАК? -->
+  <div class="modal-backdrop" id="aboutMakModal" role="dialog" aria-modal="true" aria-labelledby="aboutMakModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="aboutMakModalTitle">Что такое МАК и как с ними работать</div>
+        <button type="button" class="modal-close" data-close-modal="aboutMakModal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3>Что такое метафорические ассоциативные карты</h3>
+        <p><strong>МАК (метафорические ассоциативные карты)</strong> — это бережный психологический инструмент для самопознания, поиска решений и разговора со своим подсознанием.</p>
+        <p>В отличие от гадальных карт, у изображений в МАК нет единого заранее заданного значения. Карта работает как зеркало: каждый человек видит в ней свои личные смыслы, воспоминания и подсказки, которые уже есть внутри него.</p>
+
+        <h3>Как правильно работать с колодой</h3>
+        <ol class="modal-list">
+          <li><strong>Сформулируйте открытый запрос.</strong> Избегайте вопросов, на которые можно ответить только «да» или «нет». Лучше спросить: <em>«Что мне сейчас важно увидеть в этой ситуации?»</em>, <em>«На что я могу опереться?»</em> или <em>«Какой первый шаг поможет сдвинуться с места?»</em>.</li>
+          <li><strong>Вытяните карту и прислушайтесь к первому отклику.</strong> Не спешите искать логическое объяснение — важна самая первая ассоциация.</li>
+          <li><strong>Рассмотрите детали и ответьте себе на три вопроса:</strong>
+            <br>• <em>Что именно изображено на этой карте? Что здесь происходит?</em>
+            <br>• <em>Какие эмоции и телесные ощущения вызывает у меня эта картинка?</em>
+            <br>• <em>Как этот образ связан с моим вопросом прямо сейчас?</em>
+          </li>
+          <li><strong>Сделайте вывод для себя.</strong> Запишите главную мысль или первый небольшой шаг, который захотелось сделать после работы с раскладом.</li>
+        </ol>
+
+        <div class="modal-note">
+          <strong>Главное правило МАК:</strong> в работе с метафорическими картами не бывает «правильных» или «неправильных» трактовок — верно всё, что откликнулось именно вам.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="status-toast" id="statusToast"></div>
 
   <script>
     (function () {
       "use strict";
+
+      /* =========================================================================
+       * НАСТРОЙКА КОЛОДЫ:
+       * Количество первых страниц PDF с инструкцией, которые не участвуют в раскладе
+       * ========================================================================= */
+      const INSTRUCTION_PAGES_COUNT = 3;
 
       /* =========================================================================
        * УНИВЕРСАЛЬНЫЙ ДВИЖОК ЧТЕНИЯ И РЕНДЕРИНГА PDF
@@ -945,10 +1141,12 @@
       const state = {
         pdfDoc: null,
         deckName: "",
-        totalPages: 0,
+        totalPdfPages: 0,
+        startPageIndex: 0,
+        playableCardsCount: 0,
         remainingIndices: [],
         drawnCount: 0,
-        activeSpreadKey: "triple",
+        activeSpreadKey: null,
         pageImageCache: new Map(),
         theme: localStorage.getItem("mak_table_theme") || "dark",
         cardWidth: parseInt(localStorage.getItem("mak_card_width") || "270", 10)
@@ -969,10 +1167,16 @@
         resetBtn: document.getElementById("resetBtn"),
         sizeSlider: document.getElementById("sizeSlider"),
         deckCounter: document.getElementById("deckCounter"),
+        instructionBtn: document.getElementById("instructionBtn"),
+        aboutMakBtn: document.getElementById("aboutMakBtn"),
+        instructionModal: document.getElementById("instructionModal"),
+        aboutMakModal: document.getElementById("aboutMakModal"),
         themeBtn: document.getElementById("themeBtn"),
         themeIconSun: document.getElementById("themeIconSun"),
         themeIconMoon: document.getElementById("themeIconMoon"),
         emptyState: document.getElementById("emptyState"),
+        emptyStateTitle: document.getElementById("emptyStateTitle"),
+        emptyStateText: document.getElementById("emptyStateText"),
         cardsGrid: document.getElementById("cardsGrid"),
         statusToast: document.getElementById("statusToast")
       };
@@ -1009,8 +1213,11 @@
         localStorage.setItem("mak_card_width", String(clamped));
       }
 
-      function shuffleDeckIndices(count) {
-        const arr = Array.from({ length: count }, (_, idx) => idx);
+      function buildShuffledPlayableIndices() {
+        const arr = [];
+        for (let i = state.startPageIndex; i < state.totalPdfPages; i++) {
+          arr.push(i);
+        }
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           const temp = arr[i];
@@ -1021,7 +1228,7 @@
       }
 
       function updateCounter() {
-        el.deckCounter.textContent = state.drawnCount + " / " + state.totalPages;
+        el.deckCounter.textContent = state.drawnCount + " / " + state.playableCardsCount;
       }
 
       function setControlsEnabled(enabled) {
@@ -1042,6 +1249,15 @@
         ].forEach((item) => {
           item.btn.classList.toggle("active", item.key === spreadKey);
         });
+      }
+
+      function showReadyEmptyState() {
+        el.cardsGrid.innerHTML = "";
+        el.cardsGrid.style.display = "none";
+        el.emptyStateTitle.textContent = "Колода «" + state.deckName + "» загружена";
+        el.emptyStateText.textContent = "Выберите нужный расклад на верхней панели: «1 карта», «3 карты», «Расклад Выбор» или «Расклад 4 сферы».";
+        el.emptyUploadBtn.style.display = "none";
+        el.emptyState.style.display = "flex";
       }
 
       async function getPageImage(pageIndex) {
@@ -1078,8 +1294,8 @@
         closeBtn.addEventListener("click", () => {
           slot.remove();
           if (el.cardsGrid.children.length === 0) {
-            el.cardsGrid.style.display = "none";
-            el.emptyState.style.display = "flex";
+            highlightActiveSpread(null);
+            showReadyEmptyState();
           }
         });
 
@@ -1096,7 +1312,7 @@
       }
 
       async function drawSpread(spreadKey) {
-        if (!state.pdfDoc || state.totalPages === 0) return;
+        if (!state.pdfDoc || state.playableCardsCount === 0) return;
 
         const spread = SPREADS[spreadKey] || SPREADS.single;
         const count = spread.count;
@@ -1105,7 +1321,7 @@
         highlightActiveSpread(spreadKey);
 
         if (state.remainingIndices.length < count) {
-          state.remainingIndices = shuffleDeckIndices(state.totalPages);
+          state.remainingIndices = buildShuffledPlayableIndices();
           state.drawnCount = 0;
           showToast("Колода перемешана заново");
         }
@@ -1132,12 +1348,11 @@
 
       function resetTableAndShuffle() {
         if (!state.pdfDoc) return;
-        state.remainingIndices = shuffleDeckIndices(state.totalPages);
+        state.remainingIndices = buildShuffledPlayableIndices();
         state.drawnCount = 0;
+        highlightActiveSpread(null);
         updateCounter();
-        el.cardsGrid.innerHTML = "";
-        el.cardsGrid.style.display = "none";
-        el.emptyState.style.display = "flex";
+        showReadyEmptyState();
         showToast("Стол очищен, колода перемешана");
       }
 
@@ -1149,11 +1364,22 @@
           const buffer = await file.arrayBuffer();
           const parsedPdf = await PDFEngine.loadDocument(buffer);
 
+          const total = parsedPdf.numPages;
+          const skip = total > INSTRUCTION_PAGES_COUNT ? INSTRUCTION_PAGES_COUNT : 0;
+          const playable = total - skip;
+
+          if (playable <= 0) {
+            throw new Error("В колоде недостаточно страниц после пропуска инструкции.");
+          }
+
           state.pdfDoc = parsedPdf;
-          state.totalPages = parsedPdf.numPages;
+          state.totalPdfPages = total;
+          state.startPageIndex = skip;
+          state.playableCardsCount = playable;
           state.pageImageCache.clear();
-          state.remainingIndices = shuffleDeckIndices(state.totalPages);
+          state.remainingIndices = buildShuffledPlayableIndices();
           state.drawnCount = 0;
+          highlightActiveSpread(null);
 
           const cleanName = file.name.replace(/\.pdf$/i, "");
           state.deckName = cleanName;
@@ -1165,8 +1391,8 @@
 
           setControlsEnabled(true);
           updateCounter();
-
-          await drawSpread("triple");
+          showReadyEmptyState();
+          showToast("Колода загружена. Выберите расклад");
         } catch (err) {
           showToast("Ошибка чтения PDF: " + (err && err.message ? err.message : "неверный формат"));
         } finally {
@@ -1174,7 +1400,43 @@
         }
       }
 
-      /* Привязка событий */
+      /* Управление модальными окнами */
+      function openModal(modalEl) {
+        if (!modalEl) return;
+        modalEl.classList.add("visible");
+      }
+
+      function closeModal(modalEl) {
+        if (!modalEl) return;
+        modalEl.classList.remove("visible");
+      }
+
+      el.instructionBtn.addEventListener("click", () => openModal(el.instructionModal));
+      el.aboutMakBtn.addEventListener("click", () => openModal(el.aboutMakModal));
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-close-modal");
+          closeModal(document.getElementById(targetId));
+        });
+      });
+
+      [el.instructionModal, el.aboutMakModal].forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) {
+            closeModal(backdrop);
+          }
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeModal(el.instructionModal);
+          closeModal(el.aboutMakModal);
+        }
+      });
+
+      /* Привязка основных событий стола */
       el.uploadBtn.addEventListener("click", () => el.pdfInput.click());
       el.emptyUploadBtn.addEventListener("click", () => el.pdfInput.click());
 

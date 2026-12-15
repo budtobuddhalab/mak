@@ -1352,7 +1352,7 @@
       </div>
       <div class="modal-body">
         <h3>Шаг 1. Загрузите колоду</h3>
-        <p>Нажмите кнопку <strong>«Загрузить»</strong> (или <strong>«Сменить»</strong>, если колода уже открыта) и выберите PDF-файл с вашей колодой на телефоне, планшете или компьютере. Вы можете загрузить сразу две колоды («Колода 1» и «Колода 2») и переключаться между ними нажатием на нужную колоду. После загрузки колода автоматически перемешивается, и карты выпадают в случайном порядке, что означает, что это ваши истинные ответы только для вас.</p>
+        <p>Нажмите кнопку <strong>«Загрузить»</strong> (или <strong>«Сменить»</strong>, если колода уже открыта) в блоке <strong>«Колода 1»</strong> и выберите PDF-файл с вашей колодой на телефоне, планшете или компьютере. При желании вы можете загрузить вторую колоду в блок <strong>«Колода 2»</strong>. Подсвеченная колода является активной — именно из неё вытягиваются карты; переключиться между колодами можно в любой момент нажатием на нужную плашку сверху. После загрузки колода автоматически перемешивается, и карты выпадают в случайном порядке, что означает, что это ваши истинные ответы только для вас.</p>
 
         <h3>Шаг 2. Выберите расклад на верхней панели</h3>
         <ul class="modal-list">
@@ -1360,16 +1360,17 @@
           <li><strong>3 карты</strong> — открывает три случайные карты в ряд (например: <em>Прошлое — Настоящее — Будущее</em>, <em>Ситуация — Препятствие — Совет</em> или как вы сами загадаете).</li>
           <li><strong>Расклад Выбор</strong> — открывает две карты с подсказками сверху: <em>«Что помогает»</em> и <em>«Что мешает»</em>.</li>
           <li><strong>Расклад 4 сферы</strong> — открывает четыре карты для глубокого разбора ситуации: <em>«1. Мысли»</em>, <em>«2. Чувства»</em>, <em>«3. Действия»</em>, <em>«4. Ресурс»</em>.</li>
-          <li><strong>+ Доп. карта</strong> — в любой момент дотягивает к уже лежащему на столе раскладу до 3 дополнительных карт из выбранной активной колоды.</li>
+          <li><strong>Доп. карта</strong> — в любой момент дотягивает к уже лежащему на столе раскладу до 3 дополнительных карт из выбранной активной колоды (например, чтобы дополнить карту-образ из первой колоды картой из второй).</li>
         </ul>
 
         <h3>Шаг 3. Управляйте картами на столе</h3>
         <ul class="modal-list">
           <li><strong>Переворот карты:</strong> вытянутые карты ложатся на стол рубашкой вверх. Нажмите на карту, чтобы открыть её, и нажмите снова, чтобы перевернуть обратно рубашкой вверх.</li>
-          <li><strong>Увеличить карту:</strong> нажмите значок лупы в левом верхнем углу карты, чтобы рассмотреть её крупно; нажмите на увеличенную карту, чтобы уменьшить обратно.</li>
+          <li><strong>Увеличить карту:</strong> нажмите значок лупы в левом верхнем углу карты, чтобы рассмотреть её крупно; нажмите на увеличенную карту или крестик, чтобы уменьшить обратно.</li>
+          <li><strong>Просмотр на смартфоне:</strong> на вертикальном экране все карты расклада отображаются компактно, чтобы вы видели расклад целиком сразу.</li>
           <li><strong>Размер карт:</strong> двигайте ползунок <strong>«Размер»</strong>, чтобы подобрать комфортный масштаб под экран вашего устройства.</li>
           <li><strong>Убрать карту:</strong> нажмите крестик <strong>×</strong> в правом верхнем углу любой карты, чтобы убрать её со стола.</li>
-          <li><strong>Перемешать заново:</strong> нажмите кнопку с круговой стрелкой рядом с ползунком, чтобы очистить стол и заново перемешать всю колоду.</li>
+          <li><strong>Перемешать заново:</strong> нажмите кнопку с круговой стрелкой рядом с ползунком — стол очистится, а колоды наглядно перемешаются рубашками вверх.</li>
           <li><strong>Тема оформления:</strong> кнопка со значком солнца или луны переключает тёмную и светлую тему.</li>
         </ul>
 
@@ -1762,11 +1763,36 @@
         }
       };
 
+      function extractShortDeckTitle(rawFileName) {
+        const baseName = String(rawFileName || "").replace(/\.pdf$/i, "").trim();
+        if (!baseName) return "";
+
+        const standardPrefixMatch = baseName.match(
+          /^метафорическая\s+ассоциативная\s+колода(?:\s*[-–—:]\s*|\s+)книга\s+(.+)$/i
+        );
+        if (standardPrefixMatch && standardPrefixMatch[1]) {
+          return standardPrefixMatch[1].trim();
+        }
+
+        const wordsOnly = baseName
+          .split(/\s+/)
+          .filter((token) => /[а-яёa-z0-9]/i.test(token));
+
+        if (wordsOnly.length >= 6) {
+          return wordsOnly[4] + " " + wordsOnly[5];
+        }
+        if (wordsOnly.length === 5) {
+          return wordsOnly[4];
+        }
+        return baseName;
+      }
+
       function createEmptyDeckState(id) {
         return {
           id,
           defaultTitle: "Колода " + id,
           pdfDoc: null,
+          fullDeckName: "",
           deckName: "",
           totalPdfPages: 0,
           startPageIndex: 0,
@@ -1931,8 +1957,8 @@
           slotEl.classList.toggle("active", isActive);
 
           if (isLoaded) {
-            labelEl.textContent = "Колода " + id + ": " + deck.deckName;
-            slotEl.title = "Колода " + id + " («" + deck.deckName + "») — нажмите, чтобы сделать активной";
+            labelEl.textContent = deck.deckName;
+            slotEl.title = (deck.fullDeckName || deck.deckName) + " — нажмите, чтобы сделать активной";
             btnTextEl.textContent = "Сменить";
           } else {
             labelEl.textContent = "Колода " + id;
@@ -1956,7 +1982,7 @@
 
         if (!silent) {
           if (deck.pdfDoc) {
-            showToast("Активна Колода " + deckId + ": «" + deck.deckName + "»");
+            showToast("Активна колода «" + deck.deckName + "»");
           } else {
             showToast("Выбрана Колода " + deckId + " — загрузите PDF-файл");
           }
@@ -1985,14 +2011,14 @@
 
         const activeDeck = getActiveDeck();
         if (activeDeck && activeDeck.pdfDoc) {
-          el.emptyStateTitle.textContent = "Колода " + activeDeck.id + " «" + activeDeck.deckName + "» готова";
+          el.emptyStateTitle.textContent = "Колода «" + activeDeck.deckName + "» готова";
           el.emptyStateText.textContent = "Выберите нужный расклад на верхней панели: «1 карта», «3 карты», «Расклад Выбор» или «Расклад 4 сферы».";
           el.emptyUploadBtn.style.display = "none";
         } else {
           const loadedDeck = state.decks[1].pdfDoc ? state.decks[1] : state.decks[2];
           if (loadedDeck) {
             el.emptyStateTitle.textContent = "Колода " + activeDeck.id + " пока не загружена";
-            el.emptyStateText.textContent = "Загрузите PDF для «Колоды " + activeDeck.id + "» или переключитесь на «Колоду " + loadedDeck.id + "» на верхней панели.";
+            el.emptyStateText.textContent = "Загрузите PDF для «Колоды " + activeDeck.id + "» или переключитесь на «" + loadedDeck.deckName + "» на верхней панели.";
             el.emptyUploadBtn.style.display = "inline-flex";
           } else {
             el.emptyStateTitle.textContent = "Виртуальный стол МАК";
@@ -2143,7 +2169,7 @@
         if (deck.remainingIndices.length < count) {
           deck.remainingIndices = buildShuffledPlayableIndices(deck);
           deck.drawnCount = 0;
-          showToast("Колода " + deck.id + " перемешана заново");
+          showToast("Колода «" + deck.deckName + "» перемешана заново");
         }
 
         const toDraw = Math.min(count, deck.remainingIndices.length);
@@ -2185,7 +2211,7 @@
         if (deck.remainingIndices.length < 1) {
           deck.remainingIndices = buildShuffledPlayableIndices(deck);
           deck.drawnCount = 0;
-          showToast("Колода " + deck.id + " перемешана заново");
+          showToast("Колода «" + deck.deckName + "» перемешана заново");
         }
 
         const pageIdx = deck.remainingIndices.shift();
@@ -2279,13 +2305,17 @@
           deck.remainingIndices = buildShuffledPlayableIndices(deck);
           deck.drawnCount = 0;
 
+          const cleanFullName = file.name.replace(/\.pdf$/i, "").trim();
+          deck.fullDeckName = cleanFullName;
+          deck.deckName = extractShortDeckTitle(file.name) || ("Колода " + targetDeckId);
+
           state.isShuffling = false;
           clearTimeout(shuffleTimer);
           state.activeDeckId = targetDeckId;
           highlightActiveSpread(null);
           updateDeckSlotsUI();
           showReadyEmptyState();
-          showToast("Колода " + targetDeckId + " загружена. Выберите расклад");
+          showToast("Колода «" + deck.deckName + "» загружена. Выберите расклад");
         } catch (err) {
           showToast("Ошибка чтения PDF: " + (err && err.message ? err.message : "неверный формат"));
         } finally {

@@ -1398,7 +1398,7 @@
           <span>Расклад 4 сферы</span>
         </button>
 
-        <button type="button" class="btn btn-extra" id="drawExtraBtn" disabled title="Достать дополнительную карту из активной колоды к текущему раскладу (до 5 шт.)">
+        <button type="button" class="btn btn-extra" id="drawExtraBtn" disabled title="Достать дополнительную карту из активной колоды к текущему раскладу">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -1511,7 +1511,7 @@
           <li><strong>3 карты</strong> — открывает три случайные карты в ряд (например: <em>Прошлое — Настоящее — Будущее</em>, <em>Ситуация — Препятствие — Совет</em> или как вы сами загадаете).</li>
           <li><strong>Расклад Выбор</strong> — открывает две карты с подсказками сверху: <em>«Что помогает»</em> и <em>«Что мешает»</em>.</li>
           <li><strong>Расклад 4 сферы</strong> — открывает четыре карты для глубокого разбора ситуации: <em>«1. Мысли»</em>, <em>«2. Чувства»</em>, <em>«3. Действия»</em>, <em>«4. Ресурс»</em>.</li>
-          <li><strong>Доп. карта</strong> — в любой момент дотягивает к уже лежащему на столе раскладу до 5 дополнительных карт из выбранной активной колоды (например, чтобы дополнить карту-образ из первой колоды картой из второй или из новой загруженной колоды).</li>
+          <li><strong>Доп. карта</strong> — в любой момент дотягивает к уже лежащему на столе раскладу дополнительные карты из выбранной активной колоды (например, чтобы дополнить карту-образ из первой колоды картой из второй или из новой загруженной колоды).</li>
         </ul>
 
         <h3>Шаг 3. Управляйте картами на столе</h3>
@@ -1581,7 +1581,7 @@
        * ========================================================================= */
       const INSTRUCTION_PAGES_COUNT = 4;
       const EXCLUDE_LAST_PAGE = true;
-      const MAX_EXTRA_CARDS = 5;
+      const MAX_EXTRA_CARDS = 30;
       const MAX_VISIBLE_TABLE_CARDS = 6;
       const LITRES_AUTHOR_URL = "https://www.litres.ru/author/budto-buddha-34124839/";
 
@@ -2111,9 +2111,7 @@
         el.drawChoiceBtn.disabled = !canDrawFromActive;
         el.drawSpheresBtn.disabled = !canDrawFromActive;
         el.drawExtraBtn.disabled = !(canDrawFromActive && hasSpreadOnTable && extraLeft > 0);
-        el.drawExtraBtnText.textContent = hasSpreadOnTable
-          ? "Доп. карта (" + state.extraCardsDrawnInSpread + "/" + MAX_EXTRA_CARDS + ")"
-          : "Доп. карта";
+        el.drawExtraBtnText.textContent = "Доп. карта";
         el.resetBtn.disabled = state.isShuffling || (!hasAnyLoadedDeck() && !hasSpreadOnTable);
       }
 
@@ -2457,7 +2455,7 @@
         if (!hasCardsOnTable()) return;
 
         if (state.extraCardsDrawnInSpread >= MAX_EXTRA_CARDS) {
-          showToast("Достигнут лимит: максимум " + MAX_EXTRA_CARDS + " доп. карт на расклад");
+          showToast("Достигнут предел дополнительных карт в текущем раскладе");
           return;
         }
 

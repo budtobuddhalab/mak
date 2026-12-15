@@ -321,6 +321,19 @@
       padding: 0;
     }
 
+    .btn-icon.is-spinning svg {
+      animation: iconSpinOnce 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes iconSpinOnce {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
     .size-control {
       display: inline-flex;
       align-items: center;
@@ -382,6 +395,105 @@
       gap: 22px;
       width: 100%;
       max-width: 1600px;
+    }
+
+    /* Лёгкая GPU-анимация перемешивания колоды рубашками вверх */
+    .shuffle-stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 16px;
+      user-select: none;
+    }
+
+    .shuffle-stage.visible {
+      display: flex;
+    }
+
+    .shuffle-deck {
+      position: relative;
+      width: 148px;
+      height: 212px;
+    }
+
+    .shuffle-card {
+      position: absolute;
+      inset: 0;
+      background-color: var(--card-bg);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      will-change: transform;
+    }
+
+    .shuffle-card .card-back-art {
+      border-radius: 8px;
+    }
+
+    .shuffle-stage.is-animating .shuffle-card:nth-child(1) {
+      z-index: 1;
+      animation: shuffleLeftCard 0.95s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+    }
+
+    .shuffle-stage.is-animating .shuffle-card:nth-child(2) {
+      z-index: 2;
+      animation: shuffleRightCard 0.95s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+    }
+
+    .shuffle-stage.is-animating .shuffle-card:nth-child(3) {
+      z-index: 3;
+      animation: shuffleCenterCard 0.95s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+    }
+
+    @keyframes shuffleLeftCard {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      35% {
+        transform: translate3d(-56px, -6px, 0) rotate(-13deg);
+      }
+      68% {
+        transform: translate3d(24px, 4px, 0) rotate(6deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+    }
+
+    @keyframes shuffleRightCard {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      35% {
+        transform: translate3d(56px, -6px, 0) rotate(13deg);
+      }
+      68% {
+        transform: translate3d(-24px, 4px, 0) rotate(-6deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+    }
+
+    @keyframes shuffleCenterCard {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      45% {
+        transform: translate3d(0, -14px, 0) scale(1.04);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .shuffle-caption {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--badge-text);
+      letter-spacing: 0.01em;
     }
 
     /* Слот карты (подпись позиции + сама карточка) */
@@ -823,73 +935,149 @@
       display: block;
     }
 
-    /* Адаптация под мобильные экраны (iPhone / Android) */
+    /* Адаптация под мобильные экраны (iPhone / Android) и комфортный вертикальный вид расклада */
     @media (max-width: 768px) {
       .topbar {
-        padding: 10px 12px;
-        gap: 8px;
+        padding: 8px 10px;
+        padding-top: max(8px, env(safe-area-inset-top));
+        gap: 6px;
       }
 
       .topbar-left {
         width: 100%;
         justify-content: space-between;
+        gap: 6px;
+      }
+
+      .app-title {
+        font-size: 14.5px;
       }
 
       .decks-bar {
         width: 100%;
+        gap: 6px;
       }
 
       .deck-slot {
-        flex: 1 1 calc(50% - 4px);
+        flex: 1 1 calc(50% - 3px);
         max-width: none;
+        height: 30px;
+        padding: 0 4px 0 9px;
+        font-size: 11.5px;
         justify-content: space-between;
+      }
+
+      .deck-slot-upload {
+        height: 22px;
+        padding: 0 7px;
+        font-size: 11px;
       }
 
       .topbar-right {
         width: 100%;
         justify-content: flex-start;
-        gap: 6px;
+        gap: 5px;
       }
 
       .btn {
-        height: 36px;
-        padding: 0 10px;
-        font-size: 12.5px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11.5px;
+        gap: 4px;
+      }
+
+      .btn svg {
+        width: 13px;
+        height: 13px;
       }
 
       .btn-icon {
-        width: 36px;
+        width: 32px;
       }
 
       .size-control {
         flex: 1 1 auto;
         justify-content: flex-end;
+        height: 32px;
+        font-size: 11.5px;
+        padding: 0 2px;
       }
 
       .size-slider {
-        width: 76px;
+        width: 68px;
       }
 
       .table-area {
-        padding: 18px 12px;
+        padding: 12px 10px;
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+        align-items: center;
       }
 
       .cards-grid {
-        gap: 14px;
+        gap: 10px;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      /* Комфортная вертикальная компоновка: все карты расклада видны на экране сразу без прокрутки */
+      .cards-grid.mobile-cols-1 .card-slot {
+        width: min(var(--card-width), 62vw);
+      }
+
+      .cards-grid.mobile-cols-2 .card-slot {
+        width: min(var(--card-width), calc(50vw - 16px));
+      }
+
+      .cards-grid.mobile-cols-3 .card-slot {
+        width: min(var(--card-width), calc(33.333vw - 14px));
       }
 
       .card-slot {
-        gap: 7px;
+        gap: 5px;
       }
 
       .card-position-label {
-        font-size: 12px;
-        padding: 5px 10px;
+        font-size: 11px;
+        padding: 4px 6px;
+        border-radius: 8px;
+        line-height: 1.25;
       }
 
       .mak-card {
-        padding: 10px;
-        border-radius: 14px;
+        padding: 6px;
+        border-radius: 12px;
+      }
+
+      .mak-card canvas,
+      .mak-card img,
+      .card-back-art {
+        border-radius: 8px;
+      }
+
+      .card-zoom,
+      .card-close {
+        top: 6px;
+        width: 22px;
+        height: 22px;
+      }
+
+      .card-zoom {
+        left: 6px;
+      }
+
+      .card-close {
+        right: 6px;
+        font-size: 13px;
+      }
+
+      .card-zoom svg {
+        width: 11px;
+        height: 11px;
+      }
+
+      .shuffle-deck {
+        width: 124px;
+        height: 178px;
       }
 
       .modal-body {
@@ -1126,6 +1314,22 @@
           Другие колоды вы можете скачать на Литрес <a href="https://www.litres.ru/author/budto-buddha-34124839/" target="_blank" rel="noopener noreferrer" class="litres-promo-link" id="litresAuthorLink">по ссылке</a>
         </div>
       </div>
+    </div>
+
+    <!-- Сцена лёгкой анимации перемешивания колоды рубашками вверх -->
+    <div class="shuffle-stage" id="shuffleStage" aria-live="polite">
+      <div class="shuffle-deck">
+        <div class="shuffle-card">
+          <div class="card-back-art"><svg viewBox="0 0 600 860" aria-hidden="true"><use href="#makCardBackSymbol"/></svg></div>
+        </div>
+        <div class="shuffle-card">
+          <div class="card-back-art"><svg viewBox="0 0 600 860" aria-hidden="true"><use href="#makCardBackSymbol"/></svg></div>
+        </div>
+        <div class="shuffle-card">
+          <div class="card-back-art"><svg viewBox="0 0 600 860" aria-hidden="true"><use href="#makCardBackSymbol"/></svg></div>
+        </div>
+      </div>
+      <div class="shuffle-caption">Перемешиваем колоду...</div>
     </div>
 
     <div class="cards-grid" id="cardsGrid" style="display:none;"></div>
@@ -1583,6 +1787,7 @@
         pendingUploadDeckId: 1,
         activeSpreadKey: null,
         extraCardsDrawnInSpread: 0,
+        isShuffling: false,
         theme: localStorage.getItem("mak_table_theme") || "dark",
         cardWidth: parseInt(localStorage.getItem("mak_card_width") || "270", 10)
       };
@@ -1623,11 +1828,13 @@
         emptyStateTitle: document.getElementById("emptyStateTitle"),
         emptyStateText: document.getElementById("emptyStateText"),
         litresAuthorLink: document.getElementById("litresAuthorLink"),
+        shuffleStage: document.getElementById("shuffleStage"),
         cardsGrid: document.getElementById("cardsGrid"),
         statusToast: document.getElementById("statusToast")
       };
 
       let toastTimer = null;
+      let shuffleTimer = null;
       function showToast(message) {
         el.statusToast.textContent = message;
         el.statusToast.classList.add("visible");
@@ -1667,6 +1874,18 @@
         localStorage.setItem("mak_card_width", String(clamped));
       }
 
+      function updateMobileGridLayout() {
+        const count = el.cardsGrid.children.length;
+        el.cardsGrid.classList.remove("mobile-cols-1", "mobile-cols-2", "mobile-cols-3");
+        if (count <= 1) {
+          el.cardsGrid.classList.add("mobile-cols-1");
+        } else if (count === 2 || count === 4) {
+          el.cardsGrid.classList.add("mobile-cols-2");
+        } else {
+          el.cardsGrid.classList.add("mobile-cols-3");
+        }
+      }
+
       function buildShuffledPlayableIndices(deck) {
         const arr = [];
         for (let i = deck.startPageIndex; i < deck.endPageIndexExclusive; i++) {
@@ -1683,7 +1902,7 @@
 
       function updateControlsState() {
         const activeDeck = getActiveDeck();
-        const canDrawFromActive = Boolean(activeDeck && activeDeck.pdfDoc && activeDeck.playableCardsCount > 0);
+        const canDrawFromActive = Boolean(!state.isShuffling && activeDeck && activeDeck.pdfDoc && activeDeck.playableCardsCount > 0);
         const hasSpreadOnTable = el.cardsGrid.style.display !== "none" && el.cardsGrid.children.length > 0;
         const extraLeft = Math.max(0, MAX_EXTRA_CARDS - state.extraCardsDrawnInSpread);
 
@@ -1695,7 +1914,7 @@
         el.drawExtraBtnText.textContent = hasSpreadOnTable
           ? "Доп. карта (" + state.extraCardsDrawnInSpread + "/" + MAX_EXTRA_CARDS + ")"
           : "Доп. карта";
-        el.resetBtn.disabled = !hasAnyLoadedDeck();
+        el.resetBtn.disabled = state.isShuffling || !hasAnyLoadedDeck();
       }
 
       function updateDeckSlotsUI() {
@@ -1731,7 +1950,7 @@
         updateDeckSlotsUI();
 
         const deck = getActiveDeck();
-        if (el.cardsGrid.style.display === "none" && hasAnyLoadedDeck()) {
+        if (!state.isShuffling && el.cardsGrid.style.display === "none" && hasAnyLoadedDeck()) {
           showReadyEmptyState();
         }
 
@@ -1758,8 +1977,10 @@
 
       function showReadyEmptyState() {
         closeZoomOverlay();
+        el.shuffleStage.classList.remove("visible", "is-animating");
         el.cardsGrid.innerHTML = "";
         el.cardsGrid.style.display = "none";
+        updateMobileGridLayout();
         state.extraCardsDrawnInSpread = 0;
 
         const activeDeck = getActiveDeck();
@@ -1876,6 +2097,7 @@
             highlightActiveSpread(null);
             showReadyEmptyState();
           } else {
+            updateMobileGridLayout();
             updateControlsState();
           }
         });
@@ -1907,6 +2129,7 @@
       }
 
       async function drawSpread(spreadKey) {
+        if (state.isShuffling) return;
         const deck = getActiveDeck();
         if (!deck || !deck.pdfDoc || deck.playableCardsCount === 0) return;
 
@@ -1927,6 +2150,7 @@
         const pickedIndices = deck.remainingIndices.splice(0, toDraw);
         deck.drawnCount += pickedIndices.length;
 
+        el.shuffleStage.classList.remove("visible", "is-animating");
         el.emptyState.style.display = "none";
         el.cardsGrid.style.display = "flex";
         el.cardsGrid.innerHTML = "";
@@ -1941,10 +2165,12 @@
           }
         }
 
+        updateMobileGridLayout();
         updateControlsState();
       }
 
       async function drawExtraCard() {
+        if (state.isShuffling) return;
         const deck = getActiveDeck();
         if (!deck || !deck.pdfDoc || deck.playableCardsCount === 0) return;
 
@@ -1974,11 +2200,13 @@
           el.cardsGrid.appendChild(cardEl);
         }
 
+        updateMobileGridLayout();
         updateControlsState();
       }
 
       function resetTableAndShuffle() {
-        if (!hasAnyLoadedDeck()) return;
+        if (!hasAnyLoadedDeck() || state.isShuffling) return;
+
         [1, 2].forEach((id) => {
           const deck = state.decks[id];
           if (deck.pdfDoc) {
@@ -1986,9 +2214,35 @@
             deck.drawnCount = 0;
           }
         });
+
+        closeZoomOverlay();
         highlightActiveSpread(null);
-        showReadyEmptyState();
-        showToast("Стол очищен, колоды перемешаны");
+        state.extraCardsDrawnInSpread = 0;
+        state.isShuffling = true;
+        updateControlsState();
+
+        el.emptyState.style.display = "none";
+        el.cardsGrid.innerHTML = "";
+        el.cardsGrid.style.display = "none";
+        updateMobileGridLayout();
+
+        el.resetBtn.classList.remove("is-spinning");
+        void el.resetBtn.offsetWidth;
+        el.resetBtn.classList.add("is-spinning");
+
+        el.shuffleStage.classList.remove("is-animating");
+        el.shuffleStage.classList.add("visible");
+        void el.shuffleStage.offsetWidth;
+        el.shuffleStage.classList.add("is-animating");
+
+        clearTimeout(shuffleTimer);
+        shuffleTimer = setTimeout(() => {
+          state.isShuffling = false;
+          el.resetBtn.classList.remove("is-spinning");
+          el.shuffleStage.classList.remove("visible", "is-animating");
+          showReadyEmptyState();
+          showToast("Стол очищен, колода перемешана");
+        }, 980);
       }
 
       function triggerDeckUpload(deckId) {
@@ -2025,9 +2279,8 @@
           deck.remainingIndices = buildShuffledPlayableIndices(deck);
           deck.drawnCount = 0;
 
-          const cleanName = file.name.replace(/\.pdf$/i, "");
-          deck.deckName = cleanName;
-
+          state.isShuffling = false;
+          clearTimeout(shuffleTimer);
           state.activeDeckId = targetDeckId;
           highlightActiveSpread(null);
           updateDeckSlotsUI();

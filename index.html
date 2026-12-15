@@ -29,6 +29,7 @@
       --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
       --card-close-bg: rgba(34, 37, 44, 0.85);
       --card-close-hover: #ef4444;
+      --card-zoom-hover: #7c3aed;
       --slider-track: #343844;
       --slider-thumb: #a78bfa;
       --modal-overlay: rgba(0, 0, 0, 0.72);
@@ -56,6 +57,7 @@
       --card-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
       --card-close-bg: rgba(30, 41, 59, 0.8);
       --card-close-hover: #ef4444;
+      --card-zoom-hover: #6366f1;
       --slider-track: #cbd5e1;
       --slider-thumb: #6366f1;
       --modal-overlay: rgba(15, 23, 42, 0.52);
@@ -107,6 +109,7 @@
       gap: 12px;
       min-width: 0;
       flex: 1 1 auto;
+      flex-wrap: wrap;
     }
 
     .brand-block {
@@ -139,39 +142,104 @@
       color: var(--text-main);
     }
 
-    .deck-badge {
-      display: none;
+    /* Слоты двух колод (Колода 1 и Колода 2) */
+    .decks-bar {
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background-color: var(--badge-bg);
-      border: 1px solid var(--badge-border);
-      color: var(--badge-text);
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 4px 11px;
-      border-radius: 999px;
-      max-width: 280px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
     }
 
-    .deck-badge.visible {
+    .deck-slot {
       display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 6px 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--btn-border);
+      background-color: var(--btn-bg);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      max-width: 240px;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .deck-slot:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .deck-slot.loaded {
+      color: var(--text-main);
+    }
+
+    .deck-slot.active {
+      background-color: var(--badge-bg);
+      border-color: var(--badge-text);
+      color: var(--badge-text);
+      box-shadow: 0 0 0 1px var(--badge-border);
     }
 
     .deck-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background-color: var(--badge-text);
+      background-color: currentColor;
+      opacity: 0.45;
       flex-shrink: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    .deck-name-text {
+    .deck-slot.loaded .deck-dot {
+      opacity: 0.75;
+    }
+
+    .deck-slot.active .deck-dot {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    .deck-slot-label {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      min-width: 0;
+    }
+
+    .deck-slot-upload {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--badge-border);
+      background-color: var(--bg-header);
+      color: var(--badge-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .deck-slot-upload:hover {
+      background-color: var(--badge-bg);
+    }
+
+    .deck-slot-upload:active {
+      transform: scale(0.96);
+    }
+
+    .deck-slot-upload svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
     }
 
     .topbar-right {
@@ -223,6 +291,17 @@
     .btn-upload {
       border-color: var(--badge-border);
       color: var(--badge-text);
+    }
+
+    .btn-extra {
+      border-color: var(--badge-border);
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      font-weight: 600;
+    }
+
+    .btn-extra:hover:not(:disabled) {
+      background-color: var(--btn-hover);
     }
 
     .spread-group {
@@ -284,15 +363,6 @@
       border: 2px solid var(--bg-header);
     }
 
-    .counter {
-      font-size: 13px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
-      padding: 0 4px;
-      white-space: nowrap;
-    }
-
     /* Рабочий стол */
     .table-area {
       flex: 1 1 auto;
@@ -341,7 +411,7 @@
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Карточка МАК */
+    /* Карточка МАК с переворотом (рубашка <-> лицевая сторона) */
     .mak-card {
       position: relative;
       width: 100%;
@@ -353,6 +423,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+
+    .mak-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .mak-card.is-flipping {
+      transform: scale(0.95) rotateY(88deg);
     }
 
     @keyframes cardAppear {
@@ -375,17 +456,78 @@
       pointer-events: none;
     }
 
-    .card-close {
+    .mak-card.is-face-down .card-face-img {
+      display: none;
+    }
+
+    .mak-card.is-face-down .card-back-art {
+      display: block;
+    }
+
+    .mak-card:not(.is-face-down) .card-face-img {
+      display: block;
+    }
+
+    .mak-card:not(.is-face-down) .card-back-art {
+      display: none;
+    }
+
+    /* Единая векторная рубашка карты BUDTO BUDDHA MAK */
+    .card-back-art {
+      display: block;
+      width: 100%;
+      aspect-ratio: 600 / 860;
+      border-radius: 10px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .card-back-art svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-zoom {
       position: absolute;
       top: 10px;
-      right: 10px;
-      width: 24px;
-      height: 24px;
+      left: 10px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: none;
       background-color: var(--card-close-bg);
       color: #ffffff;
-      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card-zoom:hover {
+      background-color: var(--card-zoom-hover);
+      transform: scale(1.08);
+    }
+
+    .card-zoom svg {
+      width: 13px;
+      height: 13px;
+      pointer-events: none;
+    }
+
+    .card-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--card-close-bg);
+      color: #ffffff;
+      font-size: 15px;
       line-height: 1;
       display: flex;
       align-items: center;
@@ -398,6 +540,95 @@
     .card-close:hover {
       background-color: var(--card-close-hover);
       transform: scale(1.08);
+    }
+
+    /* Оверлей увеличения карты по нажатию на кнопку лупы */
+    .zoom-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background-color: var(--modal-overlay);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      backdrop-filter: blur(5px);
+      cursor: zoom-out;
+    }
+
+    .zoom-backdrop.visible {
+      display: flex;
+    }
+
+    .zoom-label {
+      padding: 7px 16px;
+      border-radius: 999px;
+      background-color: var(--label-bg);
+      border: 1px solid var(--label-border);
+      color: var(--label-text);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      max-width: min(92vw, 480px);
+      text-align: center;
+    }
+
+    .zoom-card-frame {
+      position: relative;
+      background-color: var(--card-bg);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      max-width: min(92vw, 520px);
+      max-height: 82dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: cardAppear 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: zoom-out;
+    }
+
+    .zoom-card-frame img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(82dvh - 28px);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .zoom-card-frame .card-back-art {
+      width: min(76vw, 420px);
+      max-height: calc(82dvh - 28px);
+      border-radius: 12px;
+    }
+
+    .zoom-close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--card-close-bg);
+      color: #ffffff;
+      font-size: 17px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .zoom-close-btn:hover {
+      background-color: var(--card-close-hover);
     }
 
     /* Пустое состояние */
@@ -604,8 +835,14 @@
         justify-content: space-between;
       }
 
-      .deck-badge {
-        max-width: 48vw;
+      .decks-bar {
+        width: 100%;
+      }
+
+      .deck-slot {
+        flex: 1 1 calc(50% - 4px);
+        max-width: none;
+        justify-content: space-between;
       }
 
       .topbar-right {
@@ -664,6 +901,65 @@
 </head>
 <body>
 
+  <!-- Скрытый векторный спрайт-шаблон рубашки BUDTO BUDDHA MAK (строго одинаковый на всех устройствах) -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="makBackBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8b84d7"/>
+        <stop offset="50%" stop-color="#948edc"/>
+        <stop offset="100%" stop-color="#a29ce2"/>
+      </linearGradient>
+
+      <!-- Геометрические векторные контуры букв BUDTO BUDDHA MAK (без зависимости от системных шрифтов) -->
+      <g id="makBrandGlyphs" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- B -->
+        <path d="M0,2 V22 M0,2 H8.5 C12.5,2 12.5,11.5 8.5,11.5 H0 M8.5,11.5 C13.5,11.5 13.5,22 8.5,22 H0"/>
+        <!-- U -->
+        <path d="M18,2 V15.5 C18,23.5 30,23.5 30,15.5 V2"/>
+        <!-- D -->
+        <path d="M36,2 V22 H42 C50.5,22 50.5,2 42,2 Z"/>
+        <!-- T -->
+        <path d="M54,2 H68 M61,2 V22"/>
+        <!-- O -->
+        <path d="M79,2 C86.5,2 86.5,22 79,22 C71.5,22 71.5,2 79,2 Z"/>
+
+        <!-- BUDDHA -->
+        <!-- B -->
+        <path d="M98,2 V22 M98,2 H106.5 C110.5,2 110.5,11.5 106.5,11.5 H98 M106.5,11.5 C111.5,11.5 111.5,22 106.5,22 H98"/>
+        <!-- U -->
+        <path d="M116,2 V15.5 C116,23.5 128,23.5 128,15.5 V2"/>
+        <!-- D -->
+        <path d="M134,2 V22 H140 C148.5,22 148.5,2 140,2 Z"/>
+        <!-- D -->
+        <path d="M153,2 V22 H159 C167.5,22 167.5,2 159,2 Z"/>
+        <!-- H -->
+        <path d="M172,2 V22 M185,2 V22 M172,12 H185"/>
+        <!-- A -->
+        <path d="M191,22 L198,2 L205,22 M193.5,15.5 H202.5"/>
+
+        <!-- MAK -->
+        <!-- M -->
+        <path d="M219,22 V2 L226.5,14.5 L234,2 V22"/>
+        <!-- A -->
+        <path d="M240,22 L247,2 L254,22 M242.5,15.5 H251.5"/>
+        <!-- K -->
+        <path d="M260,2 V22 M272,2 L261,12 L272.5,22"/>
+      </g>
+
+      <pattern id="makBackPattern" width="320" height="84" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+        <use href="#makBrandGlyphs" x="12" y="10"/>
+        <use href="#makBrandGlyphs" x="172" y="52"/>
+        <use href="#makBrandGlyphs" x="-148" y="52"/>
+      </pattern>
+
+      <symbol id="makCardBackSymbol" viewBox="0 0 600 860">
+        <rect x="0" y="0" width="600" height="860" fill="url(#makBackBgGrad)"/>
+        <rect x="0" y="0" width="600" height="860" fill="url(#makBackPattern)" opacity="0.95"/>
+        <rect x="14" y="14" width="572" height="832" rx="18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <header class="topbar">
     <div class="topbar-left">
       <a href="https://www.litres.ru/author/budto-buddha-34124839/" target="_blank" rel="noopener noreferrer" class="brand-block" id="brandAuthorLink" title="Авторские колоды Budto Buddha на Литрес">
@@ -701,23 +997,38 @@
         </svg>
         <div class="app-title">Budto Buddha МАК стол</div>
       </a>
-      <div class="deck-badge" id="deckBadge" title="">
-        <span class="deck-dot"></span>
-        <span class="deck-name-text" id="deckNameText"></span>
+
+      <div class="decks-bar" id="decksBar">
+        <div class="deck-slot active" id="deckSlot1" role="button" tabindex="0" title="Колода 1 — нажмите, чтобы сделать активной">
+          <span class="deck-dot"></span>
+          <span class="deck-slot-label" id="deckLabel1">Колода 1</span>
+          <button type="button" class="deck-slot-upload" id="uploadDeck1Btn" title="Загрузить или сменить PDF для Колоды 1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span id="uploadDeck1BtnText">Загрузить</span>
+          </button>
+        </div>
+
+        <div class="deck-slot" id="deckSlot2" role="button" tabindex="0" title="Колода 2 — нажмите, чтобы сделать активной">
+          <span class="deck-dot"></span>
+          <span class="deck-slot-label" id="deckLabel2">Колода 2</span>
+          <button type="button" class="deck-slot-upload" id="uploadDeck2Btn" title="Загрузить или сменить PDF для Колоды 2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span id="uploadDeck2BtnText">Загрузить</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="topbar-right">
       <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
-
-      <button type="button" class="btn btn-upload" id="uploadBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
-        </svg>
-        <span id="uploadBtnText">Загрузить</span>
-      </button>
 
       <div class="spread-group" id="spreadGroup">
         <button type="button" class="btn btn-spread" id="draw1Btn" disabled>
@@ -753,6 +1064,14 @@
           </svg>
           <span>Расклад 4 сферы</span>
         </button>
+
+        <button type="button" class="btn btn-extra" id="drawExtraBtn" disabled title="Достать дополнительную карту из активной колоды к текущему раскладу (до 3 шт.)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span id="drawExtraBtnText">Доп. карта</span>
+        </button>
       </div>
 
       <button type="button" class="btn btn-icon" id="resetBtn" title="Очистить стол и перемешать колоду" disabled>
@@ -766,8 +1085,6 @@
         <span>Размер:</span>
         <input type="range" class="size-slider" id="sizeSlider" min="150" max="440" value="270" />
       </div>
-
-      <div class="counter" id="deckCounter">0 / 0</div>
 
       <button type="button" class="btn" id="instructionBtn">Инструкция</button>
       <button type="button" class="btn" id="aboutMakBtn">Что такое МАК?</button>
@@ -794,7 +1111,7 @@
   <main class="table-area">
     <div class="empty-state" id="emptyState">
       <h2 id="emptyStateTitle">Виртуальный стол МАК</h2>
-      <p id="emptyStateText">Нажмите кнопку «Загрузить», выберите PDF-файл с колодой карт на вашем устройстве, а затем выберите нужный расклад на верхней панели.</p>
+      <p id="emptyStateText">Нажмите кнопку «Загрузить» в блоке «Колода 1» (и при желании в «Колода 2»), выберите PDF-файлы с колодами на вашем устройстве, а затем выберите нужный расклад на верхней панели.</p>
       <button type="button" class="btn btn-upload" id="emptyUploadBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -814,6 +1131,15 @@
     <div class="cards-grid" id="cardsGrid" style="display:none;"></div>
   </main>
 
+  <!-- Модальное окно увеличения карты -->
+  <div class="zoom-backdrop" id="zoomBackdrop" role="dialog" aria-modal="true" aria-label="Увеличенная карта">
+    <div class="zoom-label" id="zoomLabel" style="display:none;"></div>
+    <div class="zoom-card-frame" id="zoomCardFrame">
+      <button type="button" class="zoom-close-btn" id="zoomCloseBtn" title="Уменьшить карту">&times;</button>
+      <div id="zoomContent"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="instructionModal" role="dialog" aria-modal="true" aria-labelledby="instructionModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -822,7 +1148,7 @@
       </div>
       <div class="modal-body">
         <h3>Шаг 1. Загрузите колоду</h3>
-        <p>Нажмите кнопку <strong>«Загрузить»</strong> (или <strong>«Сменить»</strong>, если колода уже открыта) и выберите PDF-файл с вашей колодой на телефоне, планшете или компьютере. После загрузки колода автоматически перемешивается, и карты выпадают в случайном порядке, что означает, что это ваши истинные ответы только для вас.</p>
+        <p>Нажмите кнопку <strong>«Загрузить»</strong> (или <strong>«Сменить»</strong>, если колода уже открыта) и выберите PDF-файл с вашей колодой на телефоне, планшете или компьютере. Вы можете загрузить сразу две колоды («Колода 1» и «Колода 2») и переключаться между ними нажатием на нужную колоду. После загрузки колода автоматически перемешивается, и карты выпадают в случайном порядке, что означает, что это ваши истинные ответы только для вас.</p>
 
         <h3>Шаг 2. Выберите расклад на верхней панели</h3>
         <ul class="modal-list">
@@ -830,10 +1156,13 @@
           <li><strong>3 карты</strong> — открывает три случайные карты в ряд (например: <em>Прошлое — Настоящее — Будущее</em>, <em>Ситуация — Препятствие — Совет</em> или как вы сами загадаете).</li>
           <li><strong>Расклад Выбор</strong> — открывает две карты с подсказками сверху: <em>«Что помогает»</em> и <em>«Что мешает»</em>.</li>
           <li><strong>Расклад 4 сферы</strong> — открывает четыре карты для глубокого разбора ситуации: <em>«1. Мысли»</em>, <em>«2. Чувства»</em>, <em>«3. Действия»</em>, <em>«4. Ресурс»</em>.</li>
+          <li><strong>+ Доп. карта</strong> — в любой момент дотягивает к уже лежащему на столе раскладу до 3 дополнительных карт из выбранной активной колоды.</li>
         </ul>
 
         <h3>Шаг 3. Управляйте картами на столе</h3>
         <ul class="modal-list">
+          <li><strong>Переворот карты:</strong> вытянутые карты ложатся на стол рубашкой вверх. Нажмите на карту, чтобы открыть её, и нажмите снова, чтобы перевернуть обратно рубашкой вверх.</li>
+          <li><strong>Увеличить карту:</strong> нажмите значок лупы в левом верхнем углу карты, чтобы рассмотреть её крупно; нажмите на увеличенную карту, чтобы уменьшить обратно.</li>
           <li><strong>Размер карт:</strong> двигайте ползунок <strong>«Размер»</strong>, чтобы подобрать комфортный масштаб под экран вашего устройства.</li>
           <li><strong>Убрать карту:</strong> нажмите крестик <strong>×</strong> в правом верхнем углу любой карты, чтобы убрать её со стола.</li>
           <li><strong>Перемешать заново:</strong> нажмите кнопку с круговой стрелкой рядом с ползунком, чтобы очистить стол и заново перемешать всю колоду.</li>
@@ -888,6 +1217,7 @@
        * ========================================================================= */
       const INSTRUCTION_PAGES_COUNT = 4;
       const EXCLUDE_LAST_PAGE = true;
+      const MAX_EXTRA_CARDS = 3;
       const LITRES_AUTHOR_URL = "https://www.litres.ru/author/budto-buddha-34124839/";
 
       /* =========================================================================
@@ -1228,17 +1558,31 @@
         }
       };
 
+      function createEmptyDeckState(id) {
+        return {
+          id,
+          defaultTitle: "Колода " + id,
+          pdfDoc: null,
+          deckName: "",
+          totalPdfPages: 0,
+          startPageIndex: 0,
+          endPageIndexExclusive: 0,
+          playableCardsCount: 0,
+          remainingIndices: [],
+          drawnCount: 0,
+          pageImageCache: new Map()
+        };
+      }
+
       const state = {
-        pdfDoc: null,
-        deckName: "",
-        totalPdfPages: 0,
-        startPageIndex: 0,
-        endPageIndexExclusive: 0,
-        playableCardsCount: 0,
-        remainingIndices: [],
-        drawnCount: 0,
+        decks: {
+          1: createEmptyDeckState(1),
+          2: createEmptyDeckState(2)
+        },
+        activeDeckId: 1,
+        pendingUploadDeckId: 1,
         activeSpreadKey: null,
-        pageImageCache: new Map(),
+        extraCardsDrawnInSpread: 0,
         theme: localStorage.getItem("mak_table_theme") || "dark",
         cardWidth: parseInt(localStorage.getItem("mak_card_width") || "270", 10)
       };
@@ -1246,23 +1590,32 @@
       const el = {
         html: document.documentElement,
         brandAuthorLink: document.getElementById("brandAuthorLink"),
-        deckBadge: document.getElementById("deckBadge"),
-        deckNameText: document.getElementById("deckNameText"),
+        deckSlot1: document.getElementById("deckSlot1"),
+        deckSlot2: document.getElementById("deckSlot2"),
+        deckLabel1: document.getElementById("deckLabel1"),
+        deckLabel2: document.getElementById("deckLabel2"),
+        uploadDeck1Btn: document.getElementById("uploadDeck1Btn"),
+        uploadDeck2Btn: document.getElementById("uploadDeck2Btn"),
+        uploadDeck1BtnText: document.getElementById("uploadDeck1BtnText"),
+        uploadDeck2BtnText: document.getElementById("uploadDeck2BtnText"),
         pdfInput: document.getElementById("pdfInput"),
-        uploadBtn: document.getElementById("uploadBtn"),
-        uploadBtnText: document.getElementById("uploadBtnText"),
         emptyUploadBtn: document.getElementById("emptyUploadBtn"),
         draw1Btn: document.getElementById("draw1Btn"),
         draw3Btn: document.getElementById("draw3Btn"),
         drawChoiceBtn: document.getElementById("drawChoiceBtn"),
         drawSpheresBtn: document.getElementById("drawSpheresBtn"),
+        drawExtraBtn: document.getElementById("drawExtraBtn"),
+        drawExtraBtnText: document.getElementById("drawExtraBtnText"),
         resetBtn: document.getElementById("resetBtn"),
         sizeSlider: document.getElementById("sizeSlider"),
-        deckCounter: document.getElementById("deckCounter"),
         instructionBtn: document.getElementById("instructionBtn"),
         aboutMakBtn: document.getElementById("aboutMakBtn"),
         instructionModal: document.getElementById("instructionModal"),
         aboutMakModal: document.getElementById("aboutMakModal"),
+        zoomBackdrop: document.getElementById("zoomBackdrop"),
+        zoomLabel: document.getElementById("zoomLabel"),
+        zoomContent: document.getElementById("zoomContent"),
+        zoomCloseBtn: document.getElementById("zoomCloseBtn"),
         themeBtn: document.getElementById("themeBtn"),
         themeIconSun: document.getElementById("themeIconSun"),
         themeIconMoon: document.getElementById("themeIconMoon"),
@@ -1282,6 +1635,14 @@
         toastTimer = setTimeout(() => {
           el.statusToast.classList.remove("visible");
         }, 2800);
+      }
+
+      function getActiveDeck() {
+        return state.decks[state.activeDeckId] || state.decks[1];
+      }
+
+      function hasAnyLoadedDeck() {
+        return Boolean(state.decks[1].pdfDoc || state.decks[2].pdfDoc);
       }
 
       function applyTheme(theme) {
@@ -1306,9 +1667,9 @@
         localStorage.setItem("mak_card_width", String(clamped));
       }
 
-      function buildShuffledPlayableIndices() {
+      function buildShuffledPlayableIndices(deck) {
         const arr = [];
-        for (let i = state.startPageIndex; i < state.endPageIndexExclusive; i++) {
+        for (let i = deck.startPageIndex; i < deck.endPageIndexExclusive; i++) {
           arr.push(i);
         }
         for (let i = arr.length - 1; i > 0; i--) {
@@ -1320,16 +1681,67 @@
         return arr;
       }
 
-      function updateCounter() {
-        el.deckCounter.textContent = state.drawnCount + " / " + state.playableCardsCount;
+      function updateControlsState() {
+        const activeDeck = getActiveDeck();
+        const canDrawFromActive = Boolean(activeDeck && activeDeck.pdfDoc && activeDeck.playableCardsCount > 0);
+        const hasSpreadOnTable = el.cardsGrid.style.display !== "none" && el.cardsGrid.children.length > 0;
+        const extraLeft = Math.max(0, MAX_EXTRA_CARDS - state.extraCardsDrawnInSpread);
+
+        el.draw1Btn.disabled = !canDrawFromActive;
+        el.draw3Btn.disabled = !canDrawFromActive;
+        el.drawChoiceBtn.disabled = !canDrawFromActive;
+        el.drawSpheresBtn.disabled = !canDrawFromActive;
+        el.drawExtraBtn.disabled = !(canDrawFromActive && hasSpreadOnTable && extraLeft > 0);
+        el.drawExtraBtnText.textContent = hasSpreadOnTable
+          ? "Доп. карта (" + state.extraCardsDrawnInSpread + "/" + MAX_EXTRA_CARDS + ")"
+          : "Доп. карта";
+        el.resetBtn.disabled = !hasAnyLoadedDeck();
       }
 
-      function setControlsEnabled(enabled) {
-        el.draw1Btn.disabled = !enabled;
-        el.draw3Btn.disabled = !enabled;
-        el.drawChoiceBtn.disabled = !enabled;
-        el.drawSpheresBtn.disabled = !enabled;
-        el.resetBtn.disabled = !enabled;
+      function updateDeckSlotsUI() {
+        [1, 2].forEach((id) => {
+          const deck = state.decks[id];
+          const slotEl = id === 1 ? el.deckSlot1 : el.deckSlot2;
+          const labelEl = id === 1 ? el.deckLabel1 : el.deckLabel2;
+          const btnTextEl = id === 1 ? el.uploadDeck1BtnText : el.uploadDeck2BtnText;
+
+          const isLoaded = Boolean(deck.pdfDoc);
+          const isActive = state.activeDeckId === id;
+
+          slotEl.classList.toggle("loaded", isLoaded);
+          slotEl.classList.toggle("active", isActive);
+
+          if (isLoaded) {
+            labelEl.textContent = "Колода " + id + ": " + deck.deckName;
+            slotEl.title = "Колода " + id + " («" + deck.deckName + "») — нажмите, чтобы сделать активной";
+            btnTextEl.textContent = "Сменить";
+          } else {
+            labelEl.textContent = "Колода " + id;
+            slotEl.title = "Колода " + id + " (не загружена) — нажмите, чтобы выбрать";
+            btnTextEl.textContent = "Загрузить";
+          }
+        });
+
+        updateControlsState();
+      }
+
+      function setActiveDeck(deckId, silent) {
+        if (deckId !== 1 && deckId !== 2) return;
+        state.activeDeckId = deckId;
+        updateDeckSlotsUI();
+
+        const deck = getActiveDeck();
+        if (el.cardsGrid.style.display === "none" && hasAnyLoadedDeck()) {
+          showReadyEmptyState();
+        }
+
+        if (!silent) {
+          if (deck.pdfDoc) {
+            showToast("Активна Колода " + deckId + ": «" + deck.deckName + "»");
+          } else {
+            showToast("Выбрана Колода " + deckId + " — загрузите PDF-файл");
+          }
+        }
       }
 
       function highlightActiveSpread(spreadKey) {
@@ -1345,29 +1757,85 @@
       }
 
       function showReadyEmptyState() {
+        closeZoomOverlay();
         el.cardsGrid.innerHTML = "";
         el.cardsGrid.style.display = "none";
-        el.emptyStateTitle.textContent = "Колода «" + state.deckName + "» загружена";
-        el.emptyStateText.textContent = "Выберите нужный расклад на верхней панели: «1 карта», «3 карты», «Расклад Выбор» или «Расклад 4 сферы».";
-        el.emptyUploadBtn.style.display = "none";
+        state.extraCardsDrawnInSpread = 0;
+
+        const activeDeck = getActiveDeck();
+        if (activeDeck && activeDeck.pdfDoc) {
+          el.emptyStateTitle.textContent = "Колода " + activeDeck.id + " «" + activeDeck.deckName + "» готова";
+          el.emptyStateText.textContent = "Выберите нужный расклад на верхней панели: «1 карта», «3 карты», «Расклад Выбор» или «Расклад 4 сферы».";
+          el.emptyUploadBtn.style.display = "none";
+        } else {
+          const loadedDeck = state.decks[1].pdfDoc ? state.decks[1] : state.decks[2];
+          if (loadedDeck) {
+            el.emptyStateTitle.textContent = "Колода " + activeDeck.id + " пока не загружена";
+            el.emptyStateText.textContent = "Загрузите PDF для «Колоды " + activeDeck.id + "» или переключитесь на «Колоду " + loadedDeck.id + "» на верхней панели.";
+            el.emptyUploadBtn.style.display = "inline-flex";
+          } else {
+            el.emptyStateTitle.textContent = "Виртуальный стол МАК";
+            el.emptyStateText.textContent = "Нажмите кнопку «Загрузить» в блоке «Колода 1» (и при желании в «Колода 2»), выберите PDF-файлы с колодами на вашем устройстве, а затем выберите нужный расклад на верхней панели.";
+            el.emptyUploadBtn.style.display = "inline-flex";
+          }
+        }
+
         el.emptyState.style.display = "flex";
+        updateControlsState();
       }
 
-      async function getPageImage(pageIndex) {
-        if (state.pageImageCache.has(pageIndex)) {
-          return state.pageImageCache.get(pageIndex);
+      function createCardBackNode() {
+        const wrapper = document.createElement("div");
+        wrapper.className = "card-back-art";
+        wrapper.innerHTML = '<svg viewBox="0 0 600 860" aria-hidden="true"><use href="#makCardBackSymbol"/></svg>';
+        return wrapper;
+      }
+
+      function openZoomOverlay(imgSrc, isFaceDown, positionLabel) {
+        el.zoomContent.innerHTML = "";
+        if (isFaceDown) {
+          el.zoomContent.appendChild(createCardBackNode());
+        } else {
+          const img = document.createElement("img");
+          img.src = imgSrc;
+          img.alt = positionLabel || "Увеличенная карта";
+          el.zoomContent.appendChild(img);
         }
-        const dataUrl = await PDFEngine.renderPage(state.pdfDoc, pageIndex);
+
+        if (positionLabel) {
+          el.zoomLabel.textContent = positionLabel;
+          el.zoomLabel.style.display = "block";
+        } else {
+          el.zoomLabel.style.display = "none";
+        }
+
+        el.zoomBackdrop.classList.add("visible");
+      }
+
+      function closeZoomOverlay() {
+        el.zoomBackdrop.classList.remove("visible");
+        el.zoomContent.innerHTML = "";
+      }
+
+      async function getPageImage(deck, pageIndex) {
+        if (deck.pageImageCache.has(pageIndex)) {
+          return deck.pageImageCache.get(pageIndex);
+        }
+        const dataUrl = await PDFEngine.renderPage(deck.pdfDoc, pageIndex);
         if (dataUrl) {
-          state.pageImageCache.set(pageIndex, dataUrl);
+          deck.pageImageCache.set(pageIndex, dataUrl);
         }
         return dataUrl;
       }
 
-      function createCardElement(pageIndex, imgSrc, positionLabel) {
+      function createCardElement(deckId, pageIndex, imgSrc, positionLabel, isExtraCard) {
         const slot = document.createElement("div");
         slot.className = "card-slot";
+        slot.dataset.deckId = String(deckId);
         slot.dataset.pageIndex = String(pageIndex);
+        if (isExtraCard) {
+          slot.dataset.extraCard = "1";
+        }
 
         if (positionLabel) {
           const labelEl = document.createElement("div");
@@ -1377,27 +1845,61 @@
         }
 
         const card = document.createElement("div");
-        card.className = "mak-card";
+        card.className = "mak-card is-face-down";
+        card.title = "Нажмите на карту, чтобы перевернуть";
+
+        const zoomBtn = document.createElement("button");
+        zoomBtn.type = "button";
+        zoomBtn.className = "card-zoom";
+        zoomBtn.title = "Увеличить карту";
+        zoomBtn.setAttribute("aria-label", "Увеличить карту");
+        zoomBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
+        zoomBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isFaceDown = card.classList.contains("is-face-down");
+          openZoomOverlay(imgSrc, isFaceDown, positionLabel);
+        });
 
         const closeBtn = document.createElement("button");
         closeBtn.type = "button";
         closeBtn.className = "card-close";
         closeBtn.innerHTML = "&times;";
         closeBtn.title = "Убрать карту со стола";
-        closeBtn.addEventListener("click", () => {
+        closeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasExtra = slot.dataset.extraCard === "1";
           slot.remove();
+          if (wasExtra && state.extraCardsDrawnInSpread > 0) {
+            state.extraCardsDrawnInSpread -= 1;
+          }
           if (el.cardsGrid.children.length === 0) {
             highlightActiveSpread(null);
             showReadyEmptyState();
+          } else {
+            updateControlsState();
           }
         });
 
+        card.addEventListener("click", () => {
+          if (card.classList.contains("is-flipping")) return;
+          card.classList.add("is-flipping");
+          setTimeout(() => {
+            card.classList.toggle("is-face-down");
+            card.classList.remove("is-flipping");
+          }, 150);
+        });
+
+        const backNode = createCardBackNode();
+
         const img = document.createElement("img");
+        img.className = "card-face-img";
         img.src = imgSrc;
         img.alt = positionLabel ? positionLabel + " — Карта " + (pageIndex + 1) : "Карта " + (pageIndex + 1);
         img.loading = "eager";
 
+        card.appendChild(zoomBtn);
         card.appendChild(closeBtn);
+        card.appendChild(backNode);
         card.appendChild(img);
         slot.appendChild(card);
 
@@ -1405,24 +1907,25 @@
       }
 
       async function drawSpread(spreadKey) {
-        if (!state.pdfDoc || state.playableCardsCount === 0) return;
+        const deck = getActiveDeck();
+        if (!deck || !deck.pdfDoc || deck.playableCardsCount === 0) return;
 
         const spread = SPREADS[spreadKey] || SPREADS.single;
         const count = spread.count;
         const labels = spread.labels;
 
+        state.extraCardsDrawnInSpread = 0;
         highlightActiveSpread(spreadKey);
 
-        if (state.remainingIndices.length < count) {
-          state.remainingIndices = buildShuffledPlayableIndices();
-          state.drawnCount = 0;
-          showToast("Колода перемешана заново");
+        if (deck.remainingIndices.length < count) {
+          deck.remainingIndices = buildShuffledPlayableIndices(deck);
+          deck.drawnCount = 0;
+          showToast("Колода " + deck.id + " перемешана заново");
         }
 
-        const toDraw = Math.min(count, state.remainingIndices.length);
-        const pickedIndices = state.remainingIndices.splice(0, toDraw);
-        state.drawnCount += pickedIndices.length;
-        updateCounter();
+        const toDraw = Math.min(count, deck.remainingIndices.length);
+        const pickedIndices = deck.remainingIndices.splice(0, toDraw);
+        deck.drawnCount += pickedIndices.length;
 
         el.emptyState.style.display = "none";
         el.cardsGrid.style.display = "flex";
@@ -1430,30 +1933,76 @@
 
         for (let i = 0; i < pickedIndices.length; i++) {
           const pageIdx = pickedIndices[i];
-          const imgSrc = await getPageImage(pageIdx);
+          const imgSrc = await getPageImage(deck, pageIdx);
           if (imgSrc) {
             const label = labels[i] || "";
-            const cardEl = createCardElement(pageIdx, imgSrc, label);
+            const cardEl = createCardElement(deck.id, pageIdx, imgSrc, label, false);
             el.cardsGrid.appendChild(cardEl);
           }
         }
+
+        updateControlsState();
+      }
+
+      async function drawExtraCard() {
+        const deck = getActiveDeck();
+        if (!deck || !deck.pdfDoc || deck.playableCardsCount === 0) return;
+
+        const hasSpreadOnTable = el.cardsGrid.style.display !== "none" && el.cardsGrid.children.length > 0;
+        if (!hasSpreadOnTable) return;
+
+        if (state.extraCardsDrawnInSpread >= MAX_EXTRA_CARDS) {
+          showToast("Достигнут лимит: максимум " + MAX_EXTRA_CARDS + " доп. карты на расклад");
+          return;
+        }
+
+        if (deck.remainingIndices.length < 1) {
+          deck.remainingIndices = buildShuffledPlayableIndices(deck);
+          deck.drawnCount = 0;
+          showToast("Колода " + deck.id + " перемешана заново");
+        }
+
+        const pageIdx = deck.remainingIndices.shift();
+        if (pageIdx === undefined) return;
+
+        deck.drawnCount += 1;
+        state.extraCardsDrawnInSpread += 1;
+
+        const imgSrc = await getPageImage(deck, pageIdx);
+        if (imgSrc) {
+          const cardEl = createCardElement(deck.id, pageIdx, imgSrc, "", true);
+          el.cardsGrid.appendChild(cardEl);
+        }
+
+        updateControlsState();
       }
 
       function resetTableAndShuffle() {
-        if (!state.pdfDoc) return;
-        state.remainingIndices = buildShuffledPlayableIndices();
-        state.drawnCount = 0;
+        if (!hasAnyLoadedDeck()) return;
+        [1, 2].forEach((id) => {
+          const deck = state.decks[id];
+          if (deck.pdfDoc) {
+            deck.remainingIndices = buildShuffledPlayableIndices(deck);
+            deck.drawnCount = 0;
+          }
+        });
         highlightActiveSpread(null);
-        updateCounter();
         showReadyEmptyState();
-        showToast("Стол очищен, колода перемешана");
+        showToast("Стол очищен, колоды перемешаны");
+      }
+
+      function triggerDeckUpload(deckId) {
+        state.pendingUploadDeckId = deckId === 2 ? 2 : 1;
+        el.pdfInput.click();
       }
 
       async function handleFileSelect(file) {
         if (!file) return;
+        const targetDeckId = state.pendingUploadDeckId === 2 ? 2 : 1;
+        const deck = state.decks[targetDeckId];
 
         try {
-          showToast("Загрузка колоды...");
+          showToast("Загрузка Колоды " + targetDeckId + "...");
           const buffer = await file.arrayBuffer();
           const parsedPdf = await PDFEngine.loadDocument(buffer);
 
@@ -1467,28 +2016,23 @@
             throw new Error("В колоде недостаточно страниц после исключения служебных листов.");
           }
 
-          state.pdfDoc = parsedPdf;
-          state.totalPdfPages = total;
-          state.startPageIndex = headSkip;
-          state.endPageIndexExclusive = endExclusive;
-          state.playableCardsCount = playable;
-          state.pageImageCache.clear();
-          state.remainingIndices = buildShuffledPlayableIndices();
-          state.drawnCount = 0;
-          highlightActiveSpread(null);
+          deck.pdfDoc = parsedPdf;
+          deck.totalPdfPages = total;
+          deck.startPageIndex = headSkip;
+          deck.endPageIndexExclusive = endExclusive;
+          deck.playableCardsCount = playable;
+          deck.pageImageCache.clear();
+          deck.remainingIndices = buildShuffledPlayableIndices(deck);
+          deck.drawnCount = 0;
 
           const cleanName = file.name.replace(/\.pdf$/i, "");
-          state.deckName = cleanName;
+          deck.deckName = cleanName;
 
-          el.deckNameText.textContent = cleanName;
-          el.deckBadge.title = cleanName;
-          el.deckBadge.classList.add("visible");
-          el.uploadBtnText.textContent = "Сменить";
-
-          setControlsEnabled(true);
-          updateCounter();
+          state.activeDeckId = targetDeckId;
+          highlightActiveSpread(null);
+          updateDeckSlotsUI();
           showReadyEmptyState();
-          showToast("Колода загружена. Выберите расклад");
+          showToast("Колода " + targetDeckId + " загружена. Выберите расклад");
         } catch (err) {
           showToast("Ошибка чтения PDF: " + (err && err.message ? err.message : "неверный формат"));
         } finally {
@@ -1496,7 +2040,7 @@
         }
       }
 
-      /* Управление модальными окнами */
+      /* Управление модальными окнами и увеличением карты */
       function openModal(modalEl) {
         if (!modalEl) return;
         modalEl.classList.add("visible");
@@ -1509,6 +2053,12 @@
 
       el.instructionBtn.addEventListener("click", () => openModal(el.instructionModal));
       el.aboutMakBtn.addEventListener("click", () => openModal(el.aboutMakModal));
+
+      el.zoomBackdrop.addEventListener("click", closeZoomOverlay);
+      el.zoomCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeZoomOverlay();
+      });
 
       document.querySelectorAll("[data-close-modal]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1527,14 +2077,50 @@
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+          closeZoomOverlay();
           closeModal(el.instructionModal);
           closeModal(el.aboutMakModal);
         }
       });
 
-      /* Привязка основных событий стола */
-      el.uploadBtn.addEventListener("click", () => el.pdfInput.click());
-      el.emptyUploadBtn.addEventListener("click", () => el.pdfInput.click());
+      /* Переключение и загрузка Колоды 1 и Колоды 2 */
+      el.deckSlot1.addEventListener("click", (e) => {
+        if (e.target.closest("#uploadDeck1Btn")) return;
+        setActiveDeck(1, false);
+      });
+
+      el.deckSlot2.addEventListener("click", (e) => {
+        if (e.target.closest("#uploadDeck2Btn")) return;
+        setActiveDeck(2, false);
+      });
+
+      el.deckSlot1.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setActiveDeck(1, false);
+        }
+      });
+
+      el.deckSlot2.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setActiveDeck(2, false);
+        }
+      });
+
+      el.uploadDeck1Btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerDeckUpload(1);
+      });
+
+      el.uploadDeck2Btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerDeckUpload(2);
+      });
+
+      el.emptyUploadBtn.addEventListener("click", () => {
+        triggerDeckUpload(state.activeDeckId);
+      });
 
       el.pdfInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
@@ -1545,6 +2131,7 @@
       el.draw3Btn.addEventListener("click", () => drawSpread("triple"));
       el.drawChoiceBtn.addEventListener("click", () => drawSpread("choice"));
       el.drawSpheresBtn.addEventListener("click", () => drawSpread("spheres"));
+      el.drawExtraBtn.addEventListener("click", () => drawExtraCard());
       el.resetBtn.addEventListener("click", resetTableAndShuffle);
 
       el.sizeSlider.addEventListener("input", (e) => {
@@ -1558,6 +2145,7 @@
       /* Инициализация */
       applyTheme(state.theme);
       applyCardWidth(state.cardWidth);
+      updateDeckSlotsUI();
       if (el.litresAuthorLink) {
         el.litresAuthorLink.href = LITRES_AUTHOR_URL;
       }
